@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory forecasting and replenishment · Sameer Shaw</title>
+<meta name="description" content="Case study: a mini warehouse system with a FIFO stock ledger, six forecasting models tested on held-out data, and reorder points sized from each model's real error. Sandvik internship project, rebuilt on simulated data.">
+<link rel="canonical" href="https://shawsam37.github.io/work/inventory/">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sameer Shaw">
+<meta property="og:title" content="Inventory forecasting: six models, tested on data they never saw">
+<meta property="og:description" content="Prophet wins 9 of 10 items; error-sized safety stock needs 43% less capital. Case study by Sameer Shaw.">
+<meta property="og:url" content="https://shawsam37.github.io/work/inventory/">
+<meta property="og:image" content="https://shawsam37.github.io/assets/og/inventory.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false;try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1"}catch(e){}d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip lab" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="bar">
+  <a class="lab" href="/" data-scr>Sameer Shaw</a>
+  <nav aria-label="Primary">
+    <a class="lab" href="/#work" data-scr>Work</a>
+    <a class="lab hide-sm" href="/#how" data-scr>Sandevistan</a>
+    <a class="lab hide-sm" href="/#exp" data-scr>Experience</a>
+    <a class="lab paper" href="/resume.pdf" data-scr>Resume</a>
+    <button class="lab mbtn" type="button" aria-pressed="false" title="Pause or resume animations"><span class="dot" aria-hidden="true"></span><span class="mtxt">Motion on</span></button>
+  </nav>
+</header>
+<main id="main">
+  <header class="cs-top"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study</span><span class="lab paper" data-scr>Sandvik, 2025</span></div></header>
+  <div class="cs-title"><h1 data-fit style="view-transition-name:t-inventory">Inventory</h1></div>
+  <div class="cs-lede"><p>A mini warehouse system that tracks stock in FIFO batches, forecasts demand for every item, tests each model on data it never saw, and turns the winner into reorder points.</p></div>
+  <dl class="tldr">
+    <div><dt>Role</dt><dd>Built it at my 2025 Sandvik internship; rebuilt it for public release</dd></div>
+    <div><dt>Data</dt><dd>Simulated: 10 items, 3 years of daily demand. No Sandvik data.</dd></div>
+    <div><dt>Evaluation</dt><dd>6 models x 6 rolling 28-day folds, chosen on RMSSE</dd></div>
+    <div><dt>Stack</dt><dd>Python, SQLAlchemy, FastAPI, Prophet, Streamlit, pytest</dd></div>
+    <div class="result"><dt>Result</dt><dd>Prophet wins 9 of 10 items on held-out data, and sizing safety stock from each model's real error needs 43% less capital than a last-week forecast at the same 95% service level.</dd></div>
+  </dl>
+
+  <section class="cs-sec" aria-labelledby="p-h">
+    <span class="lab" id="p-h">Problem</span>
+    <div class="body" data-rv>
+      <p>A spare-parts warehouse has to decide when to reorder every item. Too much stock ties up capital; too little stops work on site. A demand forecast only helps if you also know how wrong it tends to be, because that error is what sets the safety stock.</p>
+      <p>So the job was not "pick the fanciest model". It was: measure every candidate honestly, on days it hasn't seen, and let the measured error drive the purchase order.</p>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="a-h">
+    <span class="lab" id="a-h">Approach</span>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li><strong>A real stock ledger.</strong> Every receipt is a batch; every issue is split across batches oldest first and written as immutable rows. Database constraints keep stock from going negative, and on PostgreSQL the batch rows are row-locked so two issues can't draw the same stock. Short stock means the API answers <code>409</code> and books nothing.</li>
+        <li><strong>History worth testing on.</strong> A simulator produces three years of demand with a working week, four demand profiles (fast, steady, seasonal, intermittent) and over-dispersed noise, fed through a real reorder loop with noisy lead times. Stock-outs censor demand, as in a real warehouse.</li>
+        <li><strong>Honest evaluation.</strong> Six models, from "same as yesterday" up to Prophet, each forecast 28 days ahead from six moving cutoffs, trained only on what came before. Each item gets the model with the lowest RMSSE (the M5 competition metric).</li>
+        <li><strong>From forecast to order.</strong> Safety stock = 95% service factor x the model's measured error summed over the supplier lead time; then reorder point and order-up-to level per item.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="r-h">
+    <span class="lab" id="r-h">Results</span>
+    <div class="body wide" data-rv>
+      <div class="heat-wrap"><table class="heat"><caption>Back-test RMSSE by item and model. Below 1 beats a last-week forecast; outlined = the model selected for that item.</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Prophet</th><th scope="col">Weekday avg</th><th scope="col">Croston SBA</th><th scope="col">Moving avg</th><th scope="col">Last week</th><th scope="col">Yesterday</th></tr></thead><tbody>
+<tr><th scope="row">BIT-076</th><td class="sel" style="--k:24%">0.76</td><td style="--k:14%">0.85</td><td style="--r:8%">1.21</td><td style="--r:8%">1.20</td><td style="--r:7%">1.19</td><td style="--r:17%">1.45</td></tr>
+<tr><th scope="row">CPL-T45</th><td class="sel" style="--k:30%">0.70</td><td style="--k:29%">0.70</td><td style="--k:16%">0.84</td><td style="--k:16%">0.84</td><td style="--k:3%">0.97</td><td style="--k:3%">0.97</td></tr>
+<tr><th scope="row">FLT-HYD</th><td class="sel" style="--k:29%">0.71</td><td style="--k:27%">0.72</td><td style="--k:18%">0.81</td><td style="--k:19%">0.81</td><td style="--k:0%">1.00</td><td style="--r:2%">1.04</td></tr>
+<tr><th scope="row">GLV-NIT</th><td class="sel" style="--k:18%">0.82</td><td style="--k:15%">0.84</td><td style="--r:14%">1.38</td><td style="--r:14%">1.37</td><td style="--k:0%">1.00</td><td style="--r:26%">1.69</td></tr>
+<tr><th scope="row">GRS-400</th><td class="sel" style="--k:29%">0.70</td><td style="--k:22%">0.77</td><td style="--r:7%">1.19</td><td style="--r:7%">1.19</td><td style="--k:11%">0.88</td><td style="--r:17%">1.46</td></tr>
+<tr><th scope="row">HSE-12</th><td class="sel" style="--k:30%">0.70</td><td style="--k:29%">0.70</td><td style="--k:29%">0.70</td><td style="--k:29%">0.70</td><td style="--r:3%">1.08</td><td style="--k:21%">0.79</td></tr>
+<tr><th scope="row">OIL-H20</th><td class="sel" style="--k:30%">0.69</td><td style="--k:22%">0.77</td><td style="--k:7%">0.93</td><td style="--k:8%">0.91</td><td style="--r:6%">1.17</td><td style="--r:30%">1.82</td></tr>
+<tr><th scope="row">ORK-KIT</th><td style="--k:24%">0.76</td><td style="--k:22%">0.78</td><td class="sel" style="--k:25%">0.74</td><td style="--k:22%">0.77</td><td style="--k:17%">0.82</td><td style="--k:17%">0.82</td></tr>
+<tr><th scope="row">ROD-T45</th><td class="sel" style="--k:23%">0.77</td><td style="--k:16%">0.83</td><td style="--k:5%">0.95</td><td style="--k:5%">0.95</td><td style="--r:8%">1.22</td><td style="--r:6%">1.16</td></tr>
+<tr><th scope="row">SHK-T45</th><td class="sel" style="--k:26%">0.73</td><td style="--k:24%">0.76</td><td style="--k:22%">0.77</td><td style="--k:21%">0.79</td><td style="--r:2%">1.04</td><td style="--r:7%">1.18</td></tr>
+</tbody></table></div>
+      <div class="nums">
+        <div><span class="n">0.73</span><span class="t">Prophet's mean RMSSE, against 1.04 for a last-week forecast</span></div>
+        <div><span class="n">10%</span><span class="t">pooled error on 14-day totals, the horizon reordering depends on</span></div>
+        <div><span class="n">-43%</span><span class="t">safety-stock capital at the same 95% service level</span></div>
+      </div>
+      <ul class="list" style="max-width:68ch">
+        <li><strong>Most of the gain is the working week.</strong> A simple weekday average gets almost all of the safety-stock saving (-42%). Prophet is more accurate, but in production I'd ship the weekday average first and keep Prophet where an annual cycle pays for it.</li>
+        <li><strong>Prophet needed help with closed days.</strong> It can't produce a hard zero on Sundays by itself; a closed-day regressor made it the best model overall.</li>
+        <li><strong>Pick the metric before the model.</strong> On intermittent items, MAE rewards forecasting zero, which never triggers an order. MAPE is undefined on zero-demand days, so it isn't reported at all.</li>
+        <li><strong>Seasonal items are where it matters.</strong> With quarterly reviews, the seasonal oil drum reached a 94.9% fill rate against 98.5-99.7% on steady items.</li>
+      </ul>
+      <p class="caveat" style="max-width:68ch">All of this is on simulated data. The patterns are realistic, but which model wins holds for these patterns only; the reusable part is the pipeline, which runs on any ledger.</p>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="d-h">
+    <span class="lab" id="d-h">Demo</span>
+    <div class="body wide" data-rv>
+      <figure class="demo light"><video muted loop playsinline preload="none" controls width="1280" height="800" poster="/assets/media/inventory/poster.webp" aria-label="Screen recording of the Streamlit dashboard: an item forecast, a model switch, the back-test heatmap and the replenishment plan"><source src="/assets/media/inventory/loop.webm" type="video/webm"><source src="/assets/media/inventory/loop.mp4" type="video/mp4"></video><figcaption>The dashboard on simulated data: one item's forecast with its interval, switching models, the back-test grid, then the replenishment plan.</figcaption></figure>
+      <div class="shots">
+        <figure><div class="shot light"><img src="/assets/media/inventory/forecast.webp" alt="Dashboard forecast tab for the seasonal oil item: 16 weeks of goods issues and a 28-day forecast with a shaded 90% interval" width="1600" height="1000" loading="lazy"></div><figcaption>Forecast for the seasonal item, with its 90% interval.</figcaption></figure>
+        <figure><div class="shot light"><img src="/assets/media/inventory/plan.webp" alt="Dashboard replenishment tab: a table of safety stock, reorder point, order-up-to level and reorder-now flags per item" width="1600" height="1000" loading="lazy"></div><figcaption>The plan: safety stock, reorder point and order size per item.</figcaption></figure>
+      </div>
+      <p style="max-width:68ch">The repo runs end to end from a clone: seed the warehouse, run the report, then open the REST API or the Streamlit dashboard (forecasts with prediction intervals, the replenishment plan, the accuracy grid, stock in FIFO order).</p>
+      <pre class="code"><code>python -m inventory_forecast seed --reset
+python -m inventory_forecast report
+python -m inventory_forecast serve      <span class="k"># API on :8000/docs</span>
+streamlit run dashboard/app.py         <span class="k"># dashboard</span></code></pre>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="n-h">
+    <span class="lab" id="n-h">What I'd do next</span>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li>Flag stock-out days and impute or drop them, since recorded consumption understates true demand there.</li>
+        <li>Add open purchase orders, so the plan works on inventory position rather than stock on hand.</li>
+        <li>Replay the simulation with the forecast-driven reorder points to measure fill rate and average stock directly.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="l-h">
+    <span class="lab" id="l-h">Links</span>
+    <div class="body" data-rv><p><a href="https://github.com/ShawSAM37/inventory-demand-forecasting">Code on GitHub</a>: 46 tests, CI on GitHub Actions, results reproducible with one command.</p></div>
+  </section>
+
+  <nav class="next" aria-label="Next case study"><a href="/work/mouserecmax/"><span class="k">Next case study</span><strong>MouseRecMax</strong><span class="arrow" aria-hidden="true">-&gt;</span></a></nav>
+</main>
+<footer class="foot"><span>Sameer Shaw, 2026</span><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a></footer>
+</body>
+</html>

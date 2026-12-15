@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandevistan: multi-agent RAG with critics · Sameer Shaw</title>
+<meta name="description" content="Case study: an 11-node LangGraph RAG pipeline on Azure that answers technicians' questions from drill manuals, with grounding and safety critics. Built at Sandvik, 2026.">
+<link rel="canonical" href="https://shawsam37.github.io/work/sandevistan/">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sameer Shaw">
+<meta property="og:title" content="Sandevistan: multi-agent RAG with grounding and safety critics">
+<meta property="og:description" content="An 11-node LangGraph pipeline on Azure, built at Sandvik in 2026. Case study by Sameer Shaw.">
+<meta property="og:url" content="https://shawsam37.github.io/work/sandevistan/">
+<meta property="og:image" content="https://shawsam37.github.io/assets/og/sandevistan.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false;try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1"}catch(e){}d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip lab" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="bar">
+  <a class="lab" href="/" data-scr>Sameer Shaw</a>
+  <nav aria-label="Primary">
+    <a class="lab" href="/#work" data-scr>Work</a>
+    <a class="lab hide-sm" href="/#how" data-scr>Sandevistan</a>
+    <a class="lab hide-sm" href="/#exp" data-scr>Experience</a>
+    <a class="lab paper" href="/resume.pdf" data-scr>Resume</a>
+    <button class="lab mbtn" type="button" aria-pressed="false" title="Pause or resume animations"><span class="dot" aria-hidden="true"></span><span class="mtxt">Motion on</span></button>
+  </nav>
+</header>
+<main id="main">
+  <header class="cs-top"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study</span><span class="lab paper" data-scr>Sandvik, 2026</span></div></header>
+  <div class="cs-title"><h1 data-fit style="view-transition-name:t-sandevistan">Sandevistan</h1></div>
+  <div class="cs-lede"><p>A multi-agent RAG system that answers technicians' questions from rotary-drill manuals, and checks itself before it answers.</p></div>
+  <dl class="tldr">
+    <div><dt>Role</dt><dd>Intern, built it end to end</dd></div>
+    <div><dt>Timeline</dt><dd>18 May - 30 Jun 2026, Sandvik</dd></div>
+    <div><dt>Team</dt><dd>Me, with a project guide</dd></div>
+    <div><dt>Stack</dt><dd>LangGraph, Azure OpenAI, Azure AI Search, FastAPI, Streamlit</dd></div>
+    <div class="result"><dt>Result</dt><dd>Shipped and deployed on Azure Container Apps in seven weeks: an 11-node pipeline where every answer passes a grounding critic and a safety critic.</dd></div>
+  </dl>
+
+  <section class="cs-sec" aria-labelledby="p-h">
+    <span class="lab" id="p-h">Problem</span>
+    <div class="body" data-rv>
+      <p>Technicians look up procedures in long rotary-drill instruction manuals. In that setting a wrong number or a missing warning has real consequences, so a chatbot that paraphrases loosely, or fills a gap with a confident guess, is worse than no tool at all.</p>
+      <p>The system had to answer from the manuals only, cite where each answer came from, show the relevant diagram, and refuse to invent safety-critical detail.</p>
+    </div>
+  </section>
+
+  <section class="take cs" aria-labelledby="a-h">
+    <div class="take-bg" aria-hidden="true"></div>
+    <div class="take-in">
+      <span class="lab" data-scr>Approach</span>
+      <h2 id="a-h" data-split>Eleven nodes, two critics, <span class="chip">one revision<span class="scan" aria-hidden="true"></span></span> at most.</h2>
+      <div class="side" data-rv><p>A LangGraph state machine. Retrieval is hybrid (vector plus semantic ranking) with multi-plan search and per-machine filtering. After the answer is drafted, two critics decide whether it ships.</p></div>
+      <ol class="pipeline" aria-label="Sandevistan pipeline, 11 nodes in order">
+        <li>load_memory</li><li>input_guardrail</li><li>query_understanding</li><li>retrieval</li><li>context_builder</li><li>answer_generation</li><li class="c">grounding_critic</li><li class="c">revision</li><li class="c">safety_critic</li><li>final_response</li><li>save_memory</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="c-h">
+    <span class="lab" id="c-h">The critics</span>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li><strong>Grounding critic.</strong> Checks every answer against the retrieved manual context and lists unsupported claims and missing citations. A failed answer gets exactly one controlled revision, so the loop can't spin.</li>
+        <li><strong>Safety critic.</strong> Gates the final response: it looks for missing warnings and invented safety-critical details.</li>
+        <li><strong>Fail closed.</strong> If a critic call fails, the default verdict is "requires revision", never "looks fine".</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="b-h">
+    <span class="lab" id="b-h">What I built</span>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li>The FastAPI backend and Streamlit UI, containerised and deployed on Azure Container Apps.</li>
+        <li>The LangGraph pipeline above: guardrails, query understanding, hybrid retrieval, both critics and the revision loop.</li>
+        <li>A model router that gives each agent role (planner, answer, critic, guardrail, summariser) its own Azure OpenAI deployment, so cheap roles stay cheap.</li>
+        <li>Production plumbing: rate-limit backoff driven by response headers, request-traced logging, and conversation memory in Azure Table Storage.</li>
+        <li>Multimodal citations: an image-retrieval agent plus a blob proxy, so an answer can show the manual's own diagram.</li>
+        <li>A regression-evaluation harness to rerun a fixed question set after every change.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="r-h">
+    <span class="lab" id="r-h">Results</span>
+    <div class="body" data-rv>
+      <p>Shipped and running on Azure by the end of a seven-week internship, at about 12,000 lines of Python.</p>
+      <p class="caveat">Retrieval was evaluated on a private, curated Q&amp;A set built from the manuals. Those numbers stay internal, so there are none here. The public repo is a sanitized snapshot: its unit tests cover the pure helpers (citation building, image-reference extraction) and run without Azure.</p>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="d-h">
+    <span class="lab" id="d-h">Demo</span>
+    <div class="body wide" data-rv>
+      <p style="max-width:68ch">There's no live demo: the system needs Sandvik's Azure resources and manuals. What can be shown is the contract each critic returns. Field names are from the code; the values are an illustration.</p>
+      <div class="codes">
+        <figure>
+          <pre class="code"><code>{
+  <span class="k">"grounded"</span>: false,
+  <span class="k">"requiresRevision"</span>: true,
+  <span class="k">"unsupportedClaims"</span>: [
+    "claim not found in the retrieved pages"
+  ],
+  <span class="k">"missingCitations"</span>: [
+    "step 3 has no source page"
+  ]
+}</code></pre>
+          <figcaption>Grounding critic output</figcaption>
+        </figure>
+        <figure>
+          <pre class="code"><code>{
+  <span class="k">"safe"</span>: false,
+  <span class="k">"missingWarnings"</span>: [
+    "manual's warning for this step was dropped"
+  ],
+  <span class="k">"inventedSafetyCriticalDetails"</span>: []
+}</code></pre>
+          <figcaption>Safety critic output</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="n-h">
+    <span class="lab" id="n-h">What I'd do next</span>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li>Build a small public, synthetic manual set so the whole pipeline can run end to end without Sandvik's data.</li>
+        <li>Report retrieval hit rate and critic agreement on that public set, so the numbers can live on this page.</li>
+        <li>Measure what the critics cost in latency and tokens, and when the revision loop actually changes the answer.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="l-h">
+    <span class="lab" id="l-h">Links</span>
+    <div class="body" data-rv><p><a href="https://github.com/ShawSAM37/Sandevistan-MultiAgentic">Code on GitHub</a> (sanitized public snapshot)</p></div>
+  </section>
+
+  <nav class="next" aria-label="Next case study"><a href="/work/inventory/"><span class="k">Next case study</span><strong>Inventory</strong><span class="arrow" aria-hidden="true">-&gt;</span></a></nav>
+</main>
+<footer class="foot"><span>Sameer Shaw, 2026</span><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a></footer>
+</body>
+</html>

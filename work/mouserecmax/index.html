@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MouseRecMax: a gaming-mouse recommender that explains itself · Sameer Shaw</title>
+<meta name="description" content="Case study: a reasoning-first gaming-mouse recommender for India with a polyglot NoSQL layer (MongoDB, Redis, Cassandra, Neo4j). VIT course project, team of three led by Sameer Shaw.">
+<link rel="canonical" href="https://shawsam37.github.io/work/mouserecmax/">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sameer Shaw">
+<meta property="og:title" content="MouseRecMax: a gaming-mouse recommender that explains itself">
+<meta property="og:description" content="Quiz, ranked picks with reasons, and a polyglot NoSQL layer. Team project led by Sameer Shaw.">
+<meta property="og:url" content="https://shawsam37.github.io/work/mouserecmax/">
+<meta property="og:image" content="https://shawsam37.github.io/assets/og/mouserecmax.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false;try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1"}catch(e){}d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip lab" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="bar">
+  <a class="lab" href="/" data-scr>Sameer Shaw</a>
+  <nav aria-label="Primary">
+    <a class="lab" href="/#work" data-scr>Work</a>
+    <a class="lab hide-sm" href="/#how" data-scr>Sandevistan</a>
+    <a class="lab hide-sm" href="/#exp" data-scr>Experience</a>
+    <a class="lab paper" href="/resume.pdf" data-scr>Resume</a>
+    <button class="lab mbtn" type="button" aria-pressed="false" title="Pause or resume animations"><span class="dot" aria-hidden="true"></span><span class="mtxt">Motion on</span></button>
+  </nav>
+</header>
+<main id="main">
+  <header class="cs-top"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study</span><span class="lab paper" data-scr>VIT, 2026</span></div></header>
+  <div class="cs-title"><h1 data-fit style="view-transition-name:t-mouserecmax">MouseRecMax</h1></div>
+  <div class="cs-lede"><p>A gaming-mouse recommender for India that asks only questions a newcomer can answer, then explains every pick.</p></div>
+  <dl class="tldr">
+    <div><dt>Role</dt><dd>Team lead; wrote all of the code</dd></div>
+    <div><dt>Timeline</dt><dd>Jul - Oct 2026, VIT course project (NoSQL Databases)</dd></div>
+    <div><dt>Team</dt><dd>Three people</dd></div>
+    <div><dt>Stack</dt><dd>Python, SQLite, MongoDB, Redis, Cassandra, Neo4j, FastAPI</dd></div>
+    <div class="result"><dt>Result</dt><dd>2-3 distinct picks per person, each with reasons, a confidence level, who it would be wrong for, and in-stock prices from seven Indian stores.</dd></div>
+  </dl>
+
+  <section class="cs-sec" aria-labelledby="p-h">
+    <span class="lab" id="p-h">Problem</span>
+    <div class="body" data-rv>
+      <p>Ask online which gaming mouse to buy and the first question back is "what's your grip style?". A newcomer can't answer that yet, so they get a hype pick with no context, often one that isn't sold in India.</p>
+      <p>The goal was to beat that context-free reply: ask only what a beginner can answer, infer the rest, and show the reasoning so it can be corrected.</p>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="a-h">
+    <span class="lab" id="a-h">Approach</span>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li><strong>Answerable quiz.</strong> Hand size, current mouse and one complaint, a look-at-your-hand grip check, main game, budget in rupees. The inferred profile is shown back for correction before any pick.</li>
+        <li><strong>Shape-first ranking.</strong> Community shape and dimension measurements (EloShapes, used with attribution) for 1,598 mice, 253 of them stocked in India, turned into features and six shape profiles.</li>
+        <li><strong>Live prices.</strong> Cheapest in-stock rupee price per mouse from seven Indian store feeds, fetched politely and never past a block.</li>
+        <li><strong>Polyglot NoSQL layer.</strong> SQLite stays the system of record, with MongoDB, Redis, Cassandra and Neo4j added behind a storage seam for the course. Switching the whole recommender to MongoDB gives byte-identical output.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="b-h">
+    <span class="lab" id="b-h">What I built</span>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li>Led the three-person team and wrote all of the code.</li>
+        <li><strong>Catalog and ranking.</strong> Joined EloShapes measurements to Indian store listings with a human review step, then built the fit-space ranking that picks 2-3 distinct shapes.</li>
+        <li><strong>Quiz and reasoning.</strong> The profile builder with grip inference and a correction loop, and the layer that writes each pick's reasons, confidence and who it would be wrong for.</li>
+        <li><strong>Prices.</strong> Ingest from seven Indian store feeds, plus a separate USD lane for global brand stores that never converts from rupees.</li>
+        <li><strong>Web app and cards.</strong> The FastAPI app and the HTML result card with silhouettes drawn from published dimensions.</li>
+        <li><strong>NoSQL layer.</strong> The MongoDB migration with a parity test proving identical output, and the Redis, Cassandra and Neo4j modules.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="r-h">
+    <span class="lab" id="r-h">Results</span>
+    <div class="body" data-rv>
+      <p>One missing index was turning the candidate query into a full table scan per product. Adding it took the query from a median of about 10.8 seconds to 17 milliseconds (12 runs on a copy of the database; timings swing with machine load, the plan change does not).</p>
+      <p class="caveat">There's no recommendation-accuracy claim here on purpose: the evaluation so far has one respondent. An eval harness (recall@k against a popularity baseline) is built and frozen, waiting for real responses.</p>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="d-h">
+    <span class="lab" id="d-h">Demo</span>
+    <div class="body wide" data-rv>
+      <figure class="demo"><video muted loop playsinline preload="none" controls width="1280" height="800" poster="/assets/media/mouserecmax/poster.webp" aria-label="Screen recording: the MouseRecMax quiz, the inferred profile, the ranked picks and a silhouette comparison"><source src="/assets/media/mouserecmax/loop.webm" type="video/webm"><source src="/assets/media/mouserecmax/loop.mp4" type="video/mp4"></video><figcaption>The full flow, sped up: nine quiz steps, the inferred profile shown back, the picks, then the pick compared against the current mouse.</figcaption></figure>
+      <div class="shots">
+        <figure><div class="shot"><img src="/assets/media/mouserecmax/showback.webp" alt="Quiz result page reading the inferred profile back, with a grip confidence bar and a note about a conflicting answer" width="1600" height="1000" loading="lazy"></div><figcaption>Before any pick, the app shows what it inferred and asks if it got it right.</figcaption></figure>
+        <figure><div class="shot"><img src="/assets/media/mouserecmax/compare.webp" alt="Side and top silhouettes of the top pick overlaid on the other picks and the user's current mouse, with measurements and an in-stock price" width="1600" height="1000" loading="lazy"></div><figcaption>Silhouettes drawn from published dimensions, overlaid on the mouse you already own.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="n-h">
+    <span class="lab" id="n-h">What I'd do next</span>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li>Collect around thirty real quiz responses and read whether the model beats the popularity baseline before tuning anything.</li>
+        <li>Make the repo run from a fresh clone with a small bundled demo database, then open it up.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="l-h">
+    <span class="lab" id="l-h">Links</span>
+    <div class="body" data-rv><p>Code: private for now. It goes public once my teammates sign off.</p></div>
+  </section>
+
+  <nav class="next" aria-label="Back to the first case study"><a href="/work/sandevistan/"><span class="k">Back to the first case study</span><strong>Sandevistan</strong><span class="arrow" aria-hidden="true">-&gt;</span></a></nav>
+</main>
+<footer class="foot"><span>Sameer Shaw, 2026</span><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a></footer>
+</body>
+</html>
