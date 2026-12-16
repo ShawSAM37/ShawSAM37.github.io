@@ -25,11 +25,18 @@
 
   /* ---- Split the hero name into letters and the red headline into words ---- */
   const nameH1 = $('.name h1');
+  const mailSpan = $('.mail span');
+  if (mailSpan) { const t = mailSpan.textContent; mailSpan.closest('a').setAttribute('aria-label', t); mailSpan.innerHTML = [...t].map((c, i) => `<span class="ch" aria-hidden="true" style="--c:${i}">${c}</span>`).join(''); }
   if (nameH1) nameH1.innerHTML = [...nameH1.textContent].map((c, i) => c === ' ' ? ' ' : `<span class="ch" aria-hidden="true" style="--c:${i}">${c}</span>`).join('');
   $$('[data-split]').forEach(h => {
     let w = 0;
     [...h.childNodes].forEach(n => {
       const wrap = inner => { const o = document.createElement('span'); o.className = 'w'; inner.style.setProperty('--w', w++); o.append(inner); return o; };
+      if (n.nodeType === 1 && n.hasAttribute('data-words')) {
+        const f = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) { f.append(p); return; } const i = document.createElement('span'); i.className = n.className; i.textContent = p; f.append(wrap(i)); });
+        n.replaceWith(f); return;
+      }
       if (n.nodeType !== 3) { const i = document.createElement('span'); n.replaceWith(wrap(i)); i.append(n); return; }
       const f = document.createDocumentFragment();
       n.textContent.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) { f.append(p); return; } const i = document.createElement('span'); i.textContent = p; f.append(wrap(i)); });
@@ -74,13 +81,14 @@
   setTimeout(() => $$('.meta [data-scr], .cs-top [data-scr]').forEach((el, i) => setTimeout(() => scr(el), i * 150)), 250);
 
   /* ---- Reveal on view. After a page transition everything is shown at once so titles have a place to land ---- */
-  const revealTargets = $$('[data-rv], [data-split], .head, .head .lab, .contact > .lab, .take .lab, .cs-sec > .lab');
+  const revealTargets = $$('[data-rv], [data-split], .head, .head .lab, .contact > .lab, .take .lab, .cs-sec > .lab, .mail');
   if (root.classList.contains('vt-in')) revealTargets.forEach(el => el.classList.add('in'));
   addEventListener('pagereveal', e => { if (e.viewTransition) revealTargets.forEach(el => el.classList.add('in')); });
   const rio = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.classList.add('in'); rio.unobserve(e.target);
     if (e.target.matches('.lab')) setTimeout(() => scr(e.target), 200);
+    else $$('[data-scr]', e.target).forEach((l, i) => setTimeout(() => scr(l), 250 + i * 120));
   }), { rootMargin: '0px 0px -10% 0px' });
   revealTargets.forEach(el => rio.observe(el));
 
@@ -180,5 +188,73 @@
       a.addEventListener('pointermove', e => { gx = e.clientX; gy = e.clientY; });
       a.addEventListener('pointerleave', () => { peek.classList.remove('on'); on = false; });
     });
+  }
+  /* ---- Email: a small menu instead of a bare mailto, so a visitor without a mail app still gets a compose window.
+     Gmail takes a display name in To; Outlook and mailto get the bare address. Web options open in a new tab. ---- */
+  const ADDR = 'shawsameer37@gmail.com', WHO = 'Sameer Shaw';
+  const mails = $$('a[href^="mailto:"]');
+  if (mails.length) {
+    const menu = document.createElement('div');
+    menu.className = 'mailmenu'; menu.id = 'mailmenu'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Email Sameer'); menu.hidden = true;
+    const opts = [
+      ['Gmail', `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(`${WHO} <${ADDR}>`)}`, true],
+      ['Outlook', `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(ADDR)}`, true],
+      ['Default mail app', `mailto:${ADDR}`, false]
+    ];
+    menu.innerHTML = `<p class="mm-to" aria-hidden="true">To: ${WHO} &lt;${ADDR}&gt;</p>` +
+      opts.map(([t, h, web]) => `<a role="menuitem" href="${h}"${web ? ' target="_blank" rel="noopener noreferrer"' : ''}><span>${t}</span><span aria-hidden="true">${web ? 'new tab' : 'app'}</span></a>`).join('') +
+      `<button role="menuitem" type="button" class="mm-copy"><span>Copy address</span><span class="mm-ok" aria-live="polite"></span></button>`;
+    document.body.append(menu);
+    const items = () => $$('[role=menuitem]', menu);
+    let owner = null;
+    const close = refocus => {
+      if (menu.hidden) return;
+      menu.hidden = true; menu.classList.remove('on');
+      if (owner) { owner.setAttribute('aria-expanded', 'false'); if (refocus) owner.focus(); }
+      owner = null;
+    };
+    const open = (a, e) => {
+      owner = a; a.setAttribute('aria-expanded', 'true'); menu.hidden = false;
+      const r = a.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+      let x = e && e.detail && r.width > 480 ? e.clientX - 24 : r.left;      // wide targets (the big address): open at the pointer
+      x = Math.max(8, Math.min(x, innerWidth - mw - 8));
+      let y = r.bottom + 6, up = false;
+      if (y + mh > innerHeight - 8) { y = Math.max(8, r.top - mh - 6); up = true; }
+      menu.style.left = x + 'px'; menu.style.top = y + 'px';
+      menu.style.transformOrigin = `${up ? 'bottom' : 'top'} left`;
+      requestAnimationFrame(() => menu.classList.add('on'));
+      items()[0].focus();
+    };
+    mails.forEach(a => {
+      a.setAttribute('aria-haspopup', 'menu'); a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', 'mailmenu');
+      a.addEventListener('click', e => { e.preventDefault(); const same = owner === a; close(same); if (!same) open(a, e); });
+    });
+    const copy = async () => {
+      const ok = $('.mm-ok', menu);
+      try { await navigator.clipboard.writeText(ADDR); ok.textContent = 'Copied'; }
+      catch (err) {
+        const ta = document.createElement('textarea'); ta.value = ADDR; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(ta); ta.select(); let done = false; try { done = document.execCommand('copy'); } catch (e2) {} ta.remove();
+        ok.textContent = done ? 'Copied' : ADDR;
+      }
+      clearTimeout(copy.t); copy.t = setTimeout(() => { ok.textContent = ''; }, 1800);
+    };
+    menu.addEventListener('click', e => {
+      const t = e.target.closest('[role=menuitem]'); if (!t) return;
+      if (t.classList.contains('mm-copy')) { copy(); return; }
+      setTimeout(() => close(false), 0);
+    });
+    menu.addEventListener('keydown', e => {
+      const list = items(), i = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (e.key === 'Tab') close(false);
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); close(true); } });
+    document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !mails.includes(e.target.closest('a'))) close(false); });
+    addEventListener('resize', () => close(false));
+    addEventListener('scroll', () => close(false), { passive: true });
   }
 })();
