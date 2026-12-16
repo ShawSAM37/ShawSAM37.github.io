@@ -408,6 +408,10 @@ figure{min-width:0}
 .mail .ch{display:inline-block}
 .motion .mail .ch{transition:transform .9s var(--ease-out);transition-delay:calc(var(--c) * 22ms)}
 .motion .mail:not(.in) .ch{transform:translateY(105%)}
+/* the links sit at the very bottom (below the reveal margin on phones), so they follow the address instead of their own observer */
+.motion .links .lab{transition:opacity .5s var(--ease-out),transform .6s var(--ease-out)}
+.motion .links .lab:nth-child(1){transition-delay:.55s}.motion .links .lab:nth-child(2){transition-delay:.65s}.motion .links .lab:nth-child(3){transition-delay:.75s}
+.motion .mail:not(.in) ~ .links .lab{opacity:0;transform:translateY(10px)}
 /* Case study: the title stretches out to fill the width (skipped when it arrives by page transition) */
 .motion .cs-title h1{animation:titlewiden 1.3s var(--ease-out) .1s both}
 .vt-in .cs-title h1{animation:none}
