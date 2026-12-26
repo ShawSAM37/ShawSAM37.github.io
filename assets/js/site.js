@@ -7,6 +7,18 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
+  /* ---- Theme preference (Auto / Light / Dark), persisted in localStorage ---- */
+  const applyTheme = mode => {
+    if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+    else root.removeAttribute('data-theme');
+  };
+  let savedTheme = 'auto';
+  try { savedTheme = localStorage.getItem('theme') || 'auto'; } catch (e) {}
+  applyTheme(savedTheme);
+
+  /* ---- Mark intro animations done so toggling Motion never hides & replays hero ---- */
+  setTimeout(() => root.classList.add('intro-done'), 2400);
+
   /* ---- Motion button: remembered; flips the page between full and gentle motion without reloading ---- */
   const btn = $('.mbtn');
   let onMotionChange = () => {};
@@ -20,6 +32,7 @@
       txt.textContent = off ? 'Motion off' : 'Motion on';
     };
     btn.addEventListener('click', () => {
+      root.classList.add('intro-done');
       const off = root.classList.contains('motion');
       root.classList.toggle('paused', off);
       root.classList.toggle('motion', !off); root.classList.toggle('motion-lite', off);
@@ -63,15 +76,24 @@
     });
   });
 
-  /* ---- Fit giant lines to the full width ---- */
+  /* ---- Fit giant lines to the full width (with balanced ceiling on short case-study titles) ---- */
   const fit = () => $$('[data-fit]').forEach(el => {
-    const keep = el.style.animation; el.style.animation = 'none';
+    const isCs = !!el.closest('.cs-title');
+    const prev = parseFloat(el.style.fontSize) || 0;
+    const keep = el.style.animation;
+    if (!root.classList.contains('intro-done')) el.style.animation = 'none';
     el.style.fontSize = '100px';
     const cs = getComputedStyle(el), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     const r = document.createRange(); r.selectNodeContents(el);
     const rw = r.getBoundingClientRect().width, avail = el.parentElement.clientWidth - pad;
-    if (rw > 0 && avail > 0) el.style.fontSize = (100 * avail / rw * 0.99) + 'px';
-    el.style.animation = keep;
+    if (rw > 0 && avail > 0) {
+      let sz = 100 * avail / rw * 0.99;
+      if (isCs) sz = Math.min(sz, Math.max(72, Math.min(220, innerWidth * 0.155)));
+      el.style.fontSize = sz.toFixed(2) + 'px';
+    } else if (prev) {
+      el.style.fontSize = prev + 'px';
+    }
+    if (!root.classList.contains('intro-done')) el.style.animation = keep;
   });
   /* ---- Archivo names widen on hover to exactly fill their column: measure narrow and wide, interpolate ---- */
   const fill = () => $$('.row h3 > span, .next strong').forEach(sp => {
@@ -138,8 +160,10 @@
     const cx = cv.getContext('2d');
     let INK, RED, K = 1;                                                     // K: contrast cap, lower in dark mode (light cells on dark read stronger)
     const dark = matchMedia('(prefers-color-scheme: dark)');
-    const colors = () => { const c = getComputedStyle(root); INK = c.getPropertyValue('--ink').trim(); RED = c.getPropertyValue('--red').trim(); K = dark.matches ? 0.8 : 1; };
+    const isDark = () => { const t = root.getAttribute('data-theme'); return t === 'dark' || (t !== 'light' && dark.matches); };
+    const colors = () => { const c = getComputedStyle(root); INK = c.getPropertyValue('--ink').trim(); RED = c.getPropertyValue('--red').trim(); K = isDark() ? 0.8 : 1; };
     colors(); dark.addEventListener('change', () => { colors(); drawFrame(); });
+    addEventListener('themechange', () => { colors(); drawFrame(); });
     let W, H, C, cols, rows, t = Math.random() * 10, running = true, last = 0;
     const born = performance.now();
     let tx = -1e4, ty = -1e4, px = -1e4, py = -1e4, waves = [];
@@ -189,21 +213,72 @@
     drawFrame(); requestAnimationFrame(draw);
   }
 
-  /* ---- Demo loops: play only in full motion and only while on screen; otherwise poster + controls ---- */
+  /* ---- Demo loops: play in full motion when on screen; restore controls automatically if autoplay is blocked ---- */
   const vids = $$('.demo video');
   if (vids.length) {
+    const tryPlay = v => {
+      v.preload = 'auto';
+      const p = v.play();
+      if (p && p.catch) p.catch(() => v.setAttribute('controls', ''));
+    };
     const vio = new IntersectionObserver(es => es.forEach(e => {
       const v = e.target; v._seen = e.isIntersecting;
-      if (isFull() && e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); }
+      if (isFull() && e.isIntersecting) tryPlay(v);
       else if (isFull()) v.pause();
-    }), { threshold: .35 });
+    }), { threshold: .25 });
     const syncVids = () => vids.forEach(v => {
-      if (isFull()) { v.removeAttribute('controls'); if (v._seen) { v.preload = 'auto'; v.play().catch(() => {}); } }
+      if (isFull()) { if (v._seen) tryPlay(v); }
       else { v.pause(); v.setAttribute('controls', ''); }
     });
-    vids.forEach(v => vio.observe(v));
+    vids.forEach(v => {
+      v.addEventListener('playing', () => { if (isFull() && !v.matches(':hover')) v.removeAttribute('controls'); });
+      v.addEventListener('pointerenter', () => v.setAttribute('controls', ''));
+      v.addEventListener('pointerleave', () => { if (isFull() && !v.paused) v.removeAttribute('controls'); });
+      vio.observe(v);
+    });
     syncVids();
     const prev = onMotionChange; onMotionChange = () => { prev(); syncVids(); };
+  }
+
+  /* ---- Copy buttons on code blocks ---- */
+  $$('pre.code').forEach(pre => {
+    const wrap = document.createElement('div'); wrap.className = 'code-wrap';
+    pre.parentNode.insertBefore(wrap, pre); wrap.append(pre);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'code-copy';
+    b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy code snippet');
+    b.addEventListener('click', async () => {
+      const text = pre.textContent.trim();
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove();
+      }
+      b.textContent = 'Copied';
+      clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    });
+    wrap.append(b);
+  });
+
+  /* ---- Subtle theme toggle in footer (Auto / Light / Dark) ---- */
+  const footLinks = $('.foot-links');
+  if (footLinks) {
+    const modes = ['auto', 'light', 'dark'];
+    const tbtn = document.createElement('button'); tbtn.type = 'button'; tbtn.className = 'theme-btn';
+    const syncTheme = () => {
+      const cur = root.getAttribute('data-theme') || 'auto';
+      tbtn.textContent = 'Theme: ' + cur;
+      tbtn.setAttribute('aria-label', `Color theme is ${cur}. Click to switch.`);
+    };
+    tbtn.addEventListener('click', () => {
+      const cur = root.getAttribute('data-theme') || 'auto';
+      const next = modes[(modes.indexOf(cur) + 1) % modes.length];
+      applyTheme(next);
+      try { if (next === 'auto') localStorage.removeItem('theme'); else localStorage.setItem('theme', next); } catch (e) {}
+      syncTheme();
+      dispatchEvent(new Event('themechange'));
+    });
+    syncTheme();
+    footLinks.prepend(tbtn);
   }
 
   /* ---- Work index preview: follows the pointer with a little lag, cross-fades between projects ---- */

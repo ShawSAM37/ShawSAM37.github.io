@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/BricolageGrotesque-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/GeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false;try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1"}catch(e){}d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
+<script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false,t="";try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1";t=localStorage.getItem("theme")||""}catch(e){}if(t==="light"||t==="dark")d.setAttribute("data-theme",t);d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script src="/assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Sameer Shaw","url":"https://shawsam37.github.io/","jobTitle":"ML engineer & researcher","alumniOf":"Vellore Institute of Technology","sameAs":["https://github.com/ShawSAM37","https://www.linkedin.com/in/shawsameer37"]}</script>
@@ -196,6 +196,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <h3 data-scr>Engineering</h3>
         <ul>
           <li><a href="https://github.com/ShawSAM37/fsae-brake-bias-sim" target="_blank" rel="noopener noreferrer">fsae-brake-bias-sim</a><p>MATLAB tools for Formula Student brake balance: ideal vs actual force distribution and lockup stability.</p></li>
+          <li><a href="https://github.com/ShawSAM37/mastersizer-psd-dashboard" target="_blank" rel="noopener noreferrer">mastersizer-psd-dashboard</a><p>Positional PDF parser and auto-refreshing particle-size dashboard rebuilt on synthetic data (<a href="https://shawsam37.github.io/mastersizer-psd-dashboard/" target="_blank" rel="noopener noreferrer">live demo</a>).</p></li>
         </ul>
       </div>
     </div>

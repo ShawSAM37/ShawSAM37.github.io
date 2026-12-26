@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false;try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1"}catch(e){}d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
+<script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false,t="";try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1";t=localStorage.getItem("theme")||""}catch(e){}if(t==="light"||t==="dark")d.setAttribute("data-theme",t);d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script src="/assets/js/site.js" defer></script>
 </head>
