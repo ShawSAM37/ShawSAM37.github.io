@@ -122,6 +122,7 @@ span.lab,h2.lab{cursor:default}
 .row h3{font-family:var(--stretch);font-weight:800;font-stretch:72%;letter-spacing:-.025em;font-size:clamp(2.4rem,7.4vw,7.6rem);line-height:.95;overflow:hidden;padding-bottom:.18em;margin-bottom:-.14em}
 .row h3 > span{display:inline-block;transition:transform .5s var(--ease-out),font-stretch .7s var(--ease-out)}
 .row .d{font-family:var(--mono);font-size:13px;line-height:1.5;color:var(--gray)}
+.row .m-stat{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--red);border:1px solid var(--line);background:var(--paper);padding:3px 6px}
 .row .arrow,.next .arrow{font-family:var(--mono);font-size:clamp(1.2rem,2vw,2rem);color:var(--red);transition:transform .4s var(--ease-out)}
 .peek{position:fixed;left:0;top:0;width:min(30vw,420px);aspect-ratio:16/10;pointer-events:none;z-index:20;opacity:0;scale:.94;transition:opacity .3s ease,scale .35s var(--ease-out);overflow:hidden;background:var(--red-fill)}
 .peek.on{opacity:1;scale:1}
@@ -132,7 +133,7 @@ span.lab,h2.lab{cursor:default}
 .pv-m::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--red-fill);pointer-events:none}
 .pv-s{padding:16px;font-family:var(--mono);font-size:12px;color:#fff}
 .pv-s ol{columns:2;column-gap:10px}
-.pv-s li{padding:3px 6px;margin-bottom:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);break-inside:avoid}
+.pv-s li{padding:3px 6px;margin-bottom:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.78);break-inside:avoid}
 .pv-s li.c{background:#fff;color:var(--red-fill);box-shadow:none}
 @media (hover:none){.peek{display:none}}
 
@@ -156,7 +157,7 @@ span.lab,h2.lab{cursor:default}
 .take .side p{margin:0 0 18px;font-size:16px;line-height:1.55;max-width:42ch}
 .take .side .lab:hover{background:var(--ink);color:var(--paper)}
 .pipeline{grid-column:1 / -1;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:4px;font-family:var(--mono);font-size:12px;counter-reset:n}
-.pipeline li{padding:10px 8px 26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.pipeline li{padding:10px 8px 26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.78)}
 .pipeline li::before{counter-increment:n;content:counter(n,decimal-leading-zero);display:block;font-size:10.5px;opacity:.95;margin-bottom:6px}
 .pipeline li.c{background:#fff;color:var(--red-fill);box-shadow:none}
 .motion .pipeline[data-run] li{animation:sig 1s var(--ease-out) both;animation-delay:calc(var(--i) * 120ms)}
@@ -238,14 +239,16 @@ span.lab,h2.lab{cursor:default}
 .mail > span{display:block;white-space:nowrap;font-weight:700;letter-spacing:-.045em;line-height:.95;padding:.08em var(--pad) .12em;font-size:9vw;transition:color .25s ease}
 .mail:hover span{color:var(--red)}
 .links{display:flex;gap:4px;padding:var(--pad);flex-wrap:wrap}
-.foot{display:flex;justify-content:space-between;gap:12px;padding:var(--pad);font-family:var(--mono);font-size:12px;color:var(--gray)}
-.foot a{color:var(--gray)}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:var(--pad);font-family:var(--mono);font-size:12px;color:var(--gray)}
+.foot a{color:var(--gray);text-decoration:none}
+.foot a:hover{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.foot-links{display:flex;flex-wrap:wrap;gap:16px}
 
 /* ================= CASE STUDIES ================= */
 .cs-top{padding:calc(var(--bar) + 28px) var(--pad) 0}
 .cs-top .labs{display:flex;flex-wrap:wrap;gap:4px}
 .cs-title{margin:clamp(18px,3vw,36px) 0 0;overflow:hidden;border-bottom:1px solid var(--ink)}
-.cs-title h1{font-family:var(--stretch);font-weight:800;font-stretch:100%;letter-spacing:-.03em;line-height:.9;white-space:nowrap;font-size:12vw;padding:0 var(--pad) .17em}
+.cs-title h1{font-family:var(--stretch);font-weight:800;font-stretch:100%;letter-spacing:-.03em;line-height:.9;white-space:nowrap;font-size:clamp(2.8rem,11vw,11rem);padding:0 var(--pad) .17em}
 .cs-lede{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--pad);padding:clamp(20px,3vw,36px) var(--pad)}
 .cs-lede p{grid-column:1 / span 8;font-size:clamp(1.4rem,2.8vw,2.5rem);line-height:1.15;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
 .tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
@@ -270,17 +273,42 @@ pre.code .k{color:var(--red)}
 figcaption{font-family:var(--mono);font-size:12px;color:var(--gray);margin-top:8px}
 figure{min-width:0}
 .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.shot{background:#0B0B0C;overflow:hidden}
+.shot{background:#0B0B0C;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.arch{background:var(--fog);border:1px solid var(--line);padding:clamp(14px,2vw,24px);overflow-x:auto}
+.arch svg{display:block;width:100%;min-width:680px;height:auto;font-family:var(--mono)}
+.seam-wrap{overflow-x:auto;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.seam{width:100%;min-width:520px;border-collapse:collapse;font-size:15px}
+.seam th{font-family:var(--mono);font-weight:400;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--gray);text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--ink)}
+.seam td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
+.seam tr:last-child td{border-bottom:0}
+.seam td:first-child{font-family:var(--mono);font-size:13px;font-weight:700;white-space:nowrap}
+.seam td code{font-family:var(--mono);font-size:.86em;background:var(--fog);padding:1px 5px}
 .take.cs{margin-top:0}
-.next{border-bottom:1px solid var(--ink)}
+.next,.cs-nav{border-bottom:1px solid var(--ink)}
 .next a{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--pad);padding:clamp(20px,3vw,40px) var(--pad);text-decoration:none;isolation:isolate}
 .next .k{grid-column:1 / -1;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--gray)}
 .next strong{font-family:var(--stretch);font-weight:800;font-stretch:72%;font-size:clamp(2.2rem,6vw,6rem);line-height:.95;letter-spacing:-.025em;transition:font-stretch .7s var(--ease-out)}
+.cs-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.cs-nav a{position:relative;display:grid;gap:6px;align-content:end;padding:clamp(18px,2.6vw,34px) var(--pad);text-decoration:none;isolation:isolate}
+.cs-nav a::before{content:"";position:absolute;inset:0;background:var(--fog);z-index:-1;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease-out)}
+.cs-nav .prev{text-align:left}
+.cs-nav .prev::before{transform-origin:left}
+.cs-nav .all{border-left:1px solid var(--line);border-right:1px solid var(--line);align-content:center;justify-items:center;padding-inline:clamp(16px,2vw,28px)}
+.cs-nav .nxt{text-align:right;justify-items:end}
+.cs-nav .k{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--gray)}
+.cs-nav strong{font-family:var(--stretch);font-weight:800;font-stretch:72%;font-size:clamp(1.6rem,3.8vw,3.6rem);line-height:.95;letter-spacing:-.025em;transition:font-stretch .7s var(--ease-out)}
+.cs-nav .arrow{font-family:var(--mono);color:var(--red);font-size:1.1em;transition:transform .4s var(--ease-out)}
 
 /* 404 */
-.lost{min-height:100svh;display:grid;align-content:end;gap:18px;padding:calc(var(--bar) + 40px) var(--pad) var(--pad)}
+.lost{min-height:100svh;display:grid;align-content:end;justify-items:start;gap:18px;padding:calc(var(--bar) + 40px) var(--pad) var(--pad)}
 .lost h1{font-family:var(--stretch);font-weight:800;font-stretch:72%;font-size:clamp(4rem,22vw,22rem);line-height:.85;letter-spacing:-.03em}
 .lost p{font-size:clamp(1.2rem,2vw,1.6rem);max-width:36ch;font-weight:700;letter-spacing:-.015em}
+.lost-links{width:100%;max-width:720px;margin-top:8px;border-top:1px solid var(--ink)}
+.lost-links li{border-bottom:1px solid var(--line)}
+.lost-links a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;text-decoration:none}
+.lost-links a:hover strong{color:var(--red)}
+.lost-links strong{font-size:1.05rem;letter-spacing:-.01em}
+.lost-links span{font-family:var(--mono);font-size:12px;color:var(--gray)}
 
 /* Accuracy grid (inventory case study): ink tint = beats last week, red tint = worse; outlined = selected */
 .heat-wrap{overflow-x:auto}
@@ -292,16 +320,17 @@ figure{min-width:0}
 .heat td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ink) var(--k,0%),transparent)}
 .heat td[style*="--r"]{background:color-mix(in srgb,var(--red-fill) var(--r,0%),transparent)}
 .heat td.sel{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+.heat td.sel::after{content:"*";color:var(--red);margin-left:3px;font-weight:700}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .nums > div{padding:16px 16px 18px 0;display:grid;gap:6px}
 .nums > div + div{padding-left:16px;border-left:1px solid var(--line)}
 .nums .n{font-family:var(--stretch);font-weight:800;font-stretch:110%;font-size:clamp(2rem,4vw,3.4rem);line-height:1;letter-spacing:-.02em;color:var(--red)}
 .nums .t{font-size:14.5px;color:var(--gray);max-width:30ch}
 .list code,.body p code{font-family:var(--mono);font-size:.86em;background:var(--fog);padding:1px 5px}
-.peek[data-k="inventory"] .pv-i{opacity:1}
-.pv-i{padding:18px;color:#fff;display:grid;align-content:space-between}
-.pv-i b{display:block;font-family:var(--stretch);font-weight:800;font-stretch:115%;font-size:44px;line-height:1}
-.pv-i span{font-family:var(--mono);font-size:12px}
+.peek[data-k="inventory"] .pv-i,.peek[data-k="llm-lab"] .pv-l{opacity:1}
+.pv-i,.pv-l{padding:18px;color:#fff;display:grid;align-content:space-between}
+.pv-i b,.pv-l b{display:block;font-family:var(--stretch);font-weight:800;font-stretch:115%;font-size:44px;line-height:1}
+.pv-i span,.pv-l span{font-family:var(--mono);font-size:12px}
 @media (max-width:820px){.nums{grid-template-columns:minmax(0,1fr)}.nums > div + div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
 
 /* Demo loops: autoplay only in full motion (script); otherwise poster + controls. Loops were checked for flashes
@@ -330,14 +359,15 @@ figure{min-width:0}
 
 /* ================= HOVER (fine pointers) ================= */
 @media (hover:hover) and (pointer:fine){
-  .row a:hover::before,.exp li:hover::before,.next a:hover::before{transform:scaleX(1);transform-origin:left}
+  .row a:hover::before,.exp li:hover::before,.next a:hover::before,.cs-nav a:hover::before{transform:scaleX(1);transform-origin:left}
   .kill:hover{box-shadow:0 0 0 1px var(--gray)}
   .motion .kill:hover{translate:-3px 0}
   .motion .kill:hover .hs{rotate:-10deg}
   .motion .kill:hover .hs-spark{scale:1.35}
   .motion .row a:hover h3 > span{transform:translateX(.12em);font-stretch:var(--fill,110%)}
-  .motion .row a:hover .arrow,.motion .next a:hover .arrow{transform:translateX(8px)}
-  .motion .next a:hover strong{font-stretch:var(--fill,110%)}
+  .motion .row a:hover .arrow,.motion .next a:hover .arrow,.motion .cs-nav .nxt:hover .arrow{transform:translateX(8px)}
+  .motion .cs-nav .prev:hover .arrow{transform:translateX(-8px)}
+  .motion .next a:hover strong,.motion .cs-nav a:hover strong{font-stretch:105%}
 }
 
 /* ================= MOTION: full ================= */
@@ -496,8 +526,13 @@ figure{min-width:0}
   .cs-sec > .lab{grid-column:1 / -1;position:static}
   .cs-sec .body,.cs-sec .body.wide{grid-column:1 / -1}
   .codes,.shots{grid-template-columns:minmax(0,1fr)}
+  .cs-nav{grid-template-columns:minmax(0,1fr)}
+  .cs-nav .all{border-left:0;border-right:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);justify-items:start}
+  .cs-nav .nxt{text-align:left;justify-items:start}
 }
 @media (max-width:520px){
+  .bar .lab{padding:8px 9px;font-size:10.5px}
+  .bar .mbtn .mtxt{letter-spacing:.02em}
   .built{grid-template-columns:minmax(0,1fr)}
   .built > div{border-right:0;border-bottom:1px solid var(--line)}
   .cta{grid-template-columns:repeat(2,minmax(0,1fr))}

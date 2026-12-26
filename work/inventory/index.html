@@ -36,14 +36,15 @@
   <a class="lab" href="/" data-scr>Sameer Shaw</a>
   <nav aria-label="Primary">
     <a class="lab" href="/#work" data-scr>Work</a>
-    <a class="lab hide-sm" href="/#how" data-scr>Sandevistan</a>
+    <a class="lab hide-sm" href="/#research" data-scr>Research</a>
     <a class="lab hide-sm" href="/#exp" data-scr>Experience</a>
+    <a class="lab hide-sm" href="/#contact" data-scr>Contact</a>
     <a class="lab paper" href="/resume.pdf" data-scr target="_blank" rel="noopener noreferrer">Resume</a>
     <button class="lab mbtn" type="button" aria-pressed="false" title="Pause or resume animations"><span class="dot" aria-hidden="true"></span><span class="mtxt">Motion on</span></button>
   </nav>
 </header>
 <main id="main">
-  <header class="cs-top"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study</span><span class="lab paper" data-scr>Sandvik, 2025</span></div></header>
+  <nav class="cs-top" aria-label="Breadcrumb"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study 3 of 4</span><span class="lab paper" data-scr>Sandvik, 2025</span></div></nav>
   <div class="cs-title"><h1 data-fit style="view-transition-name:t-inventory">Inventory</h1></div>
   <div class="cs-lede"><p>A mini warehouse system that tracks stock in FIFO batches, forecasts demand for every item, tests each model on data it never saw, and turns the winner into reorder points.</p></div>
   <dl class="tldr">
@@ -77,18 +78,18 @@
   <section class="cs-sec" aria-labelledby="r-h">
     <h2 class="lab" id="r-h">Results</h2>
     <div class="body wide" data-rv>
-      <div class="heat-wrap"><table class="heat"><caption>Back-test RMSSE by item and model. Below 1 beats a last-week forecast; outlined = the model selected for that item.</caption>
+      <div class="heat-wrap"><table class="heat"><caption>Back-test RMSSE by item and model. Below 1 beats a last-week forecast; outlined and marked * = the model selected for that item.</caption>
 <thead><tr><th scope="col">Item</th><th scope="col">Prophet</th><th scope="col">Weekday avg</th><th scope="col">Croston SBA</th><th scope="col">Moving avg</th><th scope="col">Last week</th><th scope="col">Yesterday</th></tr></thead><tbody>
-<tr><th scope="row">BIT-076</th><td class="sel" style="--k:24%">0.76</td><td style="--k:14%">0.85</td><td style="--r:8%">1.21</td><td style="--r:8%">1.20</td><td style="--r:7%">1.19</td><td style="--r:17%">1.45</td></tr>
-<tr><th scope="row">CPL-T45</th><td class="sel" style="--k:30%">0.70</td><td style="--k:29%">0.70</td><td style="--k:16%">0.84</td><td style="--k:16%">0.84</td><td style="--k:3%">0.97</td><td style="--k:3%">0.97</td></tr>
-<tr><th scope="row">FLT-HYD</th><td class="sel" style="--k:29%">0.71</td><td style="--k:27%">0.72</td><td style="--k:18%">0.81</td><td style="--k:19%">0.81</td><td style="--k:0%">1.00</td><td style="--r:2%">1.04</td></tr>
-<tr><th scope="row">GLV-NIT</th><td class="sel" style="--k:18%">0.82</td><td style="--k:15%">0.84</td><td style="--r:14%">1.38</td><td style="--r:14%">1.37</td><td style="--k:0%">1.00</td><td style="--r:26%">1.69</td></tr>
-<tr><th scope="row">GRS-400</th><td class="sel" style="--k:29%">0.70</td><td style="--k:22%">0.77</td><td style="--r:7%">1.19</td><td style="--r:7%">1.19</td><td style="--k:11%">0.88</td><td style="--r:17%">1.46</td></tr>
-<tr><th scope="row">HSE-12</th><td class="sel" style="--k:30%">0.70</td><td style="--k:29%">0.70</td><td style="--k:29%">0.70</td><td style="--k:29%">0.70</td><td style="--r:3%">1.08</td><td style="--k:21%">0.79</td></tr>
-<tr><th scope="row">OIL-H20</th><td class="sel" style="--k:30%">0.69</td><td style="--k:22%">0.77</td><td style="--k:7%">0.93</td><td style="--k:8%">0.91</td><td style="--r:6%">1.17</td><td style="--r:30%">1.82</td></tr>
-<tr><th scope="row">ORK-KIT</th><td style="--k:24%">0.76</td><td style="--k:22%">0.78</td><td class="sel" style="--k:25%">0.74</td><td style="--k:22%">0.77</td><td style="--k:17%">0.82</td><td style="--k:17%">0.82</td></tr>
-<tr><th scope="row">ROD-T45</th><td class="sel" style="--k:23%">0.77</td><td style="--k:16%">0.83</td><td style="--k:5%">0.95</td><td style="--k:5%">0.95</td><td style="--r:8%">1.22</td><td style="--r:6%">1.16</td></tr>
-<tr><th scope="row">SHK-T45</th><td class="sel" style="--k:26%">0.73</td><td style="--k:24%">0.76</td><td style="--k:22%">0.77</td><td style="--k:21%">0.79</td><td style="--r:2%">1.04</td><td style="--r:7%">1.18</td></tr>
+<tr><th scope="row">BIT-076</th><td class="sel" style="--k:24%" aria-label="0.76 (selected model)">0.76</td><td style="--k:14%">0.85</td><td style="--r:8%">1.21</td><td style="--r:8%">1.20</td><td style="--r:7%">1.19</td><td style="--r:17%">1.45</td></tr>
+<tr><th scope="row">CPL-T45</th><td class="sel" style="--k:30%" aria-label="0.70 (selected model)">0.70</td><td style="--k:29%">0.70</td><td style="--k:16%">0.84</td><td style="--k:16%">0.84</td><td style="--k:3%">0.97</td><td style="--k:3%">0.97</td></tr>
+<tr><th scope="row">FLT-HYD</th><td class="sel" style="--k:29%" aria-label="0.71 (selected model)">0.71</td><td style="--k:27%">0.72</td><td style="--k:18%">0.81</td><td style="--k:19%">0.81</td><td style="--k:0%">1.00</td><td style="--r:2%">1.04</td></tr>
+<tr><th scope="row">GLV-NIT</th><td class="sel" style="--k:18%" aria-label="0.82 (selected model)">0.82</td><td style="--k:15%">0.84</td><td style="--r:14%">1.38</td><td style="--r:14%">1.37</td><td style="--k:0%">1.00</td><td style="--r:26%">1.69</td></tr>
+<tr><th scope="row">GRS-400</th><td class="sel" style="--k:29%" aria-label="0.70 (selected model)">0.70</td><td style="--k:22%">0.77</td><td style="--r:7%">1.19</td><td style="--r:7%">1.19</td><td style="--k:11%">0.88</td><td style="--r:17%">1.46</td></tr>
+<tr><th scope="row">HSE-12</th><td class="sel" style="--k:30%" aria-label="0.70 (selected model)">0.70</td><td style="--k:29%">0.70</td><td style="--k:29%">0.70</td><td style="--k:29%">0.70</td><td style="--r:3%">1.08</td><td style="--k:21%">0.79</td></tr>
+<tr><th scope="row">OIL-H20</th><td class="sel" style="--k:30%" aria-label="0.69 (selected model)">0.69</td><td style="--k:22%">0.77</td><td style="--k:7%">0.93</td><td style="--k:8%">0.91</td><td style="--r:6%">1.17</td><td style="--r:30%">1.82</td></tr>
+<tr><th scope="row">ORK-KIT</th><td style="--k:24%">0.76</td><td style="--k:22%">0.78</td><td class="sel" style="--k:25%" aria-label="0.74 (selected model)">0.74</td><td style="--k:22%">0.77</td><td style="--k:17%">0.82</td><td style="--k:17%">0.82</td></tr>
+<tr><th scope="row">ROD-T45</th><td class="sel" style="--k:23%" aria-label="0.77 (selected model)">0.77</td><td style="--k:16%">0.83</td><td style="--k:5%">0.95</td><td style="--k:5%">0.95</td><td style="--r:8%">1.22</td><td style="--r:6%">1.16</td></tr>
+<tr><th scope="row">SHK-T45</th><td class="sel" style="--k:26%" aria-label="0.73 (selected model)">0.73</td><td style="--k:24%">0.76</td><td style="--k:22%">0.77</td><td style="--k:21%">0.79</td><td style="--r:2%">1.04</td><td style="--r:7%">1.18</td></tr>
 </tbody></table></div>
       <div class="nums">
         <div><span class="n">0.73</span><span class="t">Prophet's mean RMSSE, against 1.04 for a last-week forecast</span></div>
@@ -137,8 +138,12 @@ streamlit run dashboard/app.py         <span class="k"># dashboard</span></code>
     <div class="body" data-rv><p><a href="https://github.com/ShawSAM37/inventory-demand-forecasting" target="_blank" rel="noopener noreferrer">Code on GitHub</a>: 46 tests, CI on GitHub Actions, results reproducible with one command.</p></div>
   </section>
 
-  <nav class="next" aria-label="Next case study"><a href="/work/mouserecmax/"><span class="k">Next case study</span><strong>MouseRecMax</strong><span class="arrow" aria-hidden="true">-&gt;</span></a></nav>
+  <nav class="cs-nav" aria-label="Case study navigation">
+    <a class="prev" href="/work/llm-lab/"><span class="k"><span class="arrow" aria-hidden="true">&lt;-</span> Previous</span><strong>llm-lab</strong></a>
+    <a class="all" href="/#work"><span class="k">All work</span></a>
+    <a class="nxt" href="/work/mouserecmax/"><span class="k">Next <span class="arrow" aria-hidden="true">-&gt;</span></span><strong>MouseRecMax</strong></a>
+  </nav>
 </main>
-<footer class="foot"><span>Sameer Shaw, 2026</span><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a></footer>
+<footer class="foot"><span>Sameer Shaw, 2026</span><div class="foot-links"><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a><a href="#main">Back to top</a></div></footer>
 </body>
 </html>

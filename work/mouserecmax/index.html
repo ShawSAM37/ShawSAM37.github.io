@@ -36,14 +36,15 @@
   <a class="lab" href="/" data-scr>Sameer Shaw</a>
   <nav aria-label="Primary">
     <a class="lab" href="/#work" data-scr>Work</a>
-    <a class="lab hide-sm" href="/#how" data-scr>Sandevistan</a>
+    <a class="lab hide-sm" href="/#research" data-scr>Research</a>
     <a class="lab hide-sm" href="/#exp" data-scr>Experience</a>
+    <a class="lab hide-sm" href="/#contact" data-scr>Contact</a>
     <a class="lab paper" href="/resume.pdf" data-scr target="_blank" rel="noopener noreferrer">Resume</a>
     <button class="lab mbtn" type="button" aria-pressed="false" title="Pause or resume animations"><span class="dot" aria-hidden="true"></span><span class="mtxt">Motion on</span></button>
   </nav>
 </header>
 <main id="main">
-  <header class="cs-top"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study</span><span class="lab paper" data-scr>VIT, 2026</span></div></header>
+  <nav class="cs-top" aria-label="Breadcrumb"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study 4 of 4</span><span class="lab paper" data-scr>VIT, 2026</span></div></nav>
   <div class="cs-title"><h1 data-fit style="view-transition-name:t-mouserecmax">MouseRecMax</h1></div>
   <div class="cs-lede"><p>A gaming-mouse recommender for India that asks only questions a newcomer can answer, then explains every pick.</p></div>
   <dl class="tldr">
@@ -64,13 +65,25 @@
 
   <section class="cs-sec" aria-labelledby="a-h">
     <h2 class="lab" id="a-h">Approach</h2>
-    <div class="body" data-rv>
-      <ul class="list">
+    <div class="body wide" data-rv>
+      <ul class="list" style="max-width:68ch">
         <li><strong>Answerable quiz.</strong> Hand size, current mouse and one complaint, a look-at-your-hand grip check, main game, budget in rupees. The inferred profile is shown back for correction before any pick.</li>
         <li><strong>Shape-first ranking.</strong> Community shape and dimension measurements (EloShapes, used with attribution) for 1,598 mice, 253 of them stocked in India, turned into features and six shape profiles.</li>
         <li><strong>Live prices.</strong> Cheapest in-stock rupee price per mouse from seven Indian store feeds, fetched politely and never past a block.</li>
         <li><strong>Polyglot NoSQL layer.</strong> SQLite stays the system of record, with MongoDB, Redis, Cassandra and Neo4j added behind a storage seam for the course. Switching the whole recommender to MongoDB gives byte-identical output.</li>
       </ul>
+      <div class="seam-wrap">
+        <table class="seam">
+          <thead><tr><th scope="col">Store</th><th scope="col">Role behind the storage seam</th></tr></thead>
+          <tbody>
+            <tr><td>SQLite</td><td>Default system of record. All writes and store ingests land here; slug is the cross-store key.</td></tr>
+            <tr><td>MongoDB</td><td>Read mirror toggled via <code>MOUSEREC_BACKEND=mongo</code> (1,598 product + 496 price docs, aggregation pipeline, byte-identical output).</td></tr>
+            <tr><td>Redis</td><td>Key-value cache for <code>rank()</code> responses with TTL and hit/miss counters.</td></tr>
+            <tr><td>Cassandra</td><td>Append-only price-history time series queried with CQL.</td></tr>
+            <tr><td>Neo4j</td><td>Product graph modeling <code>SAME_FAMILY</code>, <code>SIMILAR_SHAPE</code>, and <code>SWITCHED_TO</code> relationships in Cypher.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -90,9 +103,14 @@
 
   <section class="cs-sec" aria-labelledby="r-h">
     <h2 class="lab" id="r-h">Results</h2>
-    <div class="body" data-rv>
-      <p>One missing index was turning the candidate query into a full table scan per product. Adding it took the query from a median of about 10.8 seconds to 16.9 milliseconds (12 runs on a copy of the database; timings swing with machine load, the plan change does not).</p>
-      <p class="caveat">There's no recommendation-accuracy claim here on purpose: the evaluation so far has one respondent. An eval harness (recall@k against a popularity baseline) is built and frozen, waiting for real responses.</p>
+    <div class="body wide" data-rv>
+      <div class="nums">
+        <div><span class="n">1,598</span><span class="t">mice cataloged from EloShapes (253 stocked in India)</span></div>
+        <div><span class="n">16.9 ms</span><span class="t">median candidate query time after indexing, down from 10.8 s</span></div>
+        <div><span class="n">7</span><span class="t">Indian store feeds tracked for cheapest in-stock INR prices</span></div>
+      </div>
+      <p style="max-width:68ch">One missing index was turning the candidate query into a full table scan per product. Adding it took the query from a median of about 10.8 seconds to 16.9 milliseconds (12 runs on a copy of the database; timings swing with machine load, the plan change does not).</p>
+      <p class="caveat" style="max-width:68ch">There's no recommendation-accuracy claim here on purpose: the evaluation so far has one respondent. An eval harness (recall@k against a popularity baseline) is built and frozen, waiting for real responses.</p>
     </div>
   </section>
 
@@ -122,8 +140,12 @@
     <div class="body" data-rv><p>Code: private for now. It goes public once my teammates sign off.</p></div>
   </section>
 
-  <nav class="next" aria-label="Back to the first case study"><a href="/work/sandevistan/"><span class="k">Back to the first case study</span><strong>Sandevistan</strong><span class="arrow" aria-hidden="true">-&gt;</span></a></nav>
+  <nav class="cs-nav" aria-label="Case study navigation">
+    <a class="prev" href="/work/inventory/"><span class="k"><span class="arrow" aria-hidden="true">&lt;-</span> Previous</span><strong>Inventory</strong></a>
+    <a class="all" href="/#work"><span class="k">All work</span></a>
+    <a class="nxt" href="/work/sandevistan/"><span class="k">Next <span class="arrow" aria-hidden="true">-&gt;</span></span><strong>Sandevistan</strong></a>
+  </nav>
 </main>
-<footer class="foot"><span>Sameer Shaw, 2026</span><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a></footer>
+<footer class="foot"><span>Sameer Shaw, 2026</span><div class="foot-links"><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a><a href="#main">Back to top</a></div></footer>
 </body>
 </html>

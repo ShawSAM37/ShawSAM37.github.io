@@ -212,9 +212,17 @@
     let x = 0, y = 0, gx = 0, gy = 0, on = false;
     const loop = () => { const k = isFull() ? 0.16 : 1; x += (gx - x) * k; y += (gy - y) * k; peek.style.transform = `translate(${x + 28}px,${y - peek.offsetHeight / 2}px)`; if (on) requestAnimationFrame(loop); };
     $$('.row a').forEach(a => {
-      a.addEventListener('pointerenter', e => { peek.dataset.k = a.dataset.k; gx = e.clientX; gy = e.clientY; if (!on) { x = gx; y = gy; } peek.classList.add('on'); on = true; requestAnimationFrame(loop); });
+      const show = (cx, cy) => { peek.dataset.k = a.dataset.k; gx = cx; gy = cy; if (!on) { x = gx; y = gy; } peek.classList.add('on'); on = true; requestAnimationFrame(loop); };
+      const hide = () => { peek.classList.remove('on'); on = false; };
+      a.addEventListener('pointerenter', e => show(e.clientX, e.clientY));
       a.addEventListener('pointermove', e => { gx = e.clientX; gy = e.clientY; });
-      a.addEventListener('pointerleave', () => { peek.classList.remove('on'); on = false; });
+      a.addEventListener('pointerleave', hide);
+      a.addEventListener('focus', () => {
+        if (!a.matches(':focus-visible')) return;
+        const r = a.getBoundingClientRect();
+        show(Math.min(innerWidth - 440, Math.max(24, r.left + r.width * 0.45)), r.top + r.height / 2);
+      });
+      a.addEventListener('blur', hide);
     });
   }
   /* ---- Email: a small menu instead of a bare mailto, so a visitor without a mail app still gets a compose window.

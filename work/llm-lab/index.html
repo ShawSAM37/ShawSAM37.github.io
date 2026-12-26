@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llm-lab: from-scratch Qwen2.5 engine &amp; 51 LoRA runs · Sameer Shaw</title>
+<meta name="description" content="Case study: a hand-written PyTorch forward pass and KV cache for Qwen2.5-0.5B plus 51 controlled LoRA fine-tuning runs across 4 multi-seed studies on a 6 GB RTX 3060 Laptop GPU.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://shawsam37.github.io/work/llm-lab/">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sameer Shaw">
+<meta property="og:title" content="llm-lab: from-scratch Qwen2.5 engine &amp; 51 LoRA runs">
+<meta property="og:description" content="PyTorch forward pass matching transformers within 0.0005% plus 51 multi-seed LoRA runs on a 6 GB laptop GPU.">
+<meta property="og:url" content="https://shawsam37.github.io/work/llm-lab/">
+<meta property="og:image" content="https://shawsam37.github.io/assets/og/llm-lab.png">
+<meta property="og:image:alt" content="llm-lab case study — from-scratch Qwen2.5 inference engine and 51 LoRA runs on 6 GB VRAM">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shawsam37.github.io/assets/og/llm-lab.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/Archivo-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"llm-lab: from-scratch Qwen2.5 engine & 51 LoRA runs","author":{"@type":"Person","name":"Sameer Shaw"},"url":"https://shawsam37.github.io/work/llm-lab/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shawsam37.github.io/"},{"@type":"ListItem","position":2,"name":"llm-lab","item":"https://shawsam37.github.io/work/llm-lab/"}]}]}</script>
+<script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false;try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1"}catch(e){}d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip lab" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="bar">
+  <a class="lab" href="/" data-scr>Sameer Shaw</a>
+  <nav aria-label="Primary">
+    <a class="lab" href="/#work" data-scr>Work</a>
+    <a class="lab hide-sm" href="/#research" data-scr>Research</a>
+    <a class="lab hide-sm" href="/#exp" data-scr>Experience</a>
+    <a class="lab hide-sm" href="/#contact" data-scr>Contact</a>
+    <a class="lab paper" href="/resume.pdf" data-scr target="_blank" rel="noopener noreferrer">Resume</a>
+    <button class="lab mbtn" type="button" aria-pressed="false" title="Pause or resume animations"><span class="dot" aria-hidden="true"></span><span class="mtxt">Motion on</span></button>
+  </nav>
+</header>
+<main id="main">
+  <nav class="cs-top" aria-label="Breadcrumb"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study 2 of 4</span><span class="lab paper" data-scr>RTX 3060 Laptop · 6 GB</span></div></nav>
+  <div class="cs-title"><h1 data-fit style="view-transition-name:t-llmlab">llm-lab</h1></div>
+  <div class="cs-lede"><p>A hand-written PyTorch forward pass and KV cache for Qwen2.5-0.5B — no transformers, no safetensors — paired with 51 multi-seed LoRA fine-tuning runs on a 6&nbsp;GB laptop GPU.</p></div>
+  <dl class="tldr">
+    <div><dt>Role</dt><dd>Solo build and experiments</dd></div>
+    <div><dt>Hardware</dt><dd>RTX 3060 Laptop (6&nbsp;GB), Ryzen 7 5800H, 16&nbsp;GB DDR4</dd></div>
+    <div><dt>Scope</dt><dd>From-scratch inference engine + 4 controlled LoRA studies (51 runs)</dd></div>
+    <div><dt>Stack</dt><dd>PyTorch, CUDA, PEFT/LoRA, raw safetensors bytes, tokenizers</dd></div>
+    <div class="result"><dt>Result</dt><dd>Hand-written forward pass matches official transformers logits within 0.0005% with a 2.1x KV-cache speedup; across 51 LoRA runs, r=16 ties r=256 at its own best learning rate and 50 examples lift accuracy from 62.8% to 83.7%.</dd></div>
+  </dl>
+
+  <section class="cs-sec" aria-labelledby="p-h">
+    <h2 class="lab" id="p-h">Problem</h2>
+    <div class="body" data-rv>
+      <p>High-level wrappers hide everything that decides whether an LLM fits or diverges on constrained hardware: how weights are laid out in memory, where floating-point rounding creeps into attention, how big a KV cache really is, and which fine-tuning knobs matter versus which ones are seed noise.</p>
+      <p>The goal was to verify both halves first-hand on a single 6&nbsp;GB laptop GPU: build a working transformer forward pass directly from raw weight bytes, then run controlled multi-seed LoRA sweeps instead of single-run guesses.</p>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="e-h">
+    <h2 class="lab" id="e-h">Part 1: myengine</h2>
+    <div class="body wide" data-rv>
+      <p style="max-width:68ch"><code>myengine/</code> runs <strong>Qwen2.5-0.5B-Instruct</strong> directly in PyTorch without importing <code>transformers</code> or <code>safetensors</code>. Only tokenization uses the <code>tokenizers</code> library to read <code>tokenizer.json</code>.</p>
+      <div class="seam-wrap">
+        <table class="seam">
+          <thead><tr><th scope="col">Module</th><th scope="col">What it implements</th></tr></thead>
+          <tbody>
+            <tr><td>weights.py</td><td>Parses raw <code>model.safetensors</code> bytes directly (<code>&lt;Q</code> header length, JSON metadata, BF16 tensor slices).</td></tr>
+            <tr><td>layers.py</td><td>RMSNorm, RoPE (on Q and K only), grouped-query attention (14 Q heads / 2 KV heads) with float32 attention scores, causal mask, SwiGLU MLP.</td></tr>
+            <tr><td>model.py</td><td>Embedding lookup, 24 transformer blocks, tied output projection, up-front pre-allocated KV cache (<code>make_cache</code>), prefill and decode loop.</td></tr>
+            <tr><td>sampler.py</td><td>Repetition penalty, greedy decoding, and temperature -&gt; top-k -&gt; top-p sampling.</td></tr>
+            <tr><td>run.py</td><td>TOML-configured CLI with streaming tokens, first-token probabilities, step timing, and peak VRAM reporting.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="nums">
+        <div><span class="n">0.0005%</span><span class="t">float32 logit match against official Hugging Face transformers</span></div>
+        <div><span class="n">2.1x</span><span class="t">KV-cache speedup on 300 tokens (14.1 s vs 29.3 s; 12 KB/token in bf16)</span></div>
+        <div><span class="n">~20 tok/s</span><span class="t">decode throughput on RTX 3060 Laptop, matching eager transformers</span></div>
+      </div>
+      <p class="caveat" style="max-width:68ch">In bfloat16, cached and uncached generations drift after a few sentences from floating-point accumulation order (the official model exhibits the same behavior). Keeping attention scores in float32 kept bf16 KL divergence matched to official bf16 at 0.0011 vs 0.0011.</p>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="l-h">
+    <h2 class="lab" id="l-h">Part 2: 51 LoRA runs</h2>
+    <div class="body wide" data-rv>
+      <p style="max-width:68ch">Four controlled studies on 4-way AG News classification, <strong>3 seeds per setting</strong>, scored on <strong>500 unseen test articles</strong> (base Qwen2.5-0.5B bf16 = 62.8%; 4-bit = 61.4%; Qwen2.5-1.5B 4-bit = 73.6%).</p>
+      <div class="seam-wrap">
+        <table class="seam">
+          <thead><tr><th scope="col">Study</th><th scope="col">Question &amp; measured result</th></tr></thead>
+          <tbody>
+            <tr><td>01 (15 runs)</td><td><strong>Rank &amp; target layers (r=4..256):</strong> 64x more adapter parameters add +3.5 pts (83.5% -&gt; 87.0%); <code>r=16</code> all-layers (8.8M) matches <code>r=64</code> attn-only (8.7M).</td></tr>
+            <tr><td>02 (18 runs)</td><td><strong>Learning rate x rank:</strong> Larger adapters need smaller lr. At its own best lr (<code>3e-4</code>), <code>r=16</code> (86.9%) ties <code>r=256</code> at <code>1e-4</code> (87.0%) with 16x fewer parameters. At <code>1e-3</code>, <code>r=256</code> collapses (one seed hit 0%).</td></tr>
+            <tr><td>03 (12 runs)</td><td><strong>Training set size (50-2,400):</strong> Just <strong>50 examples reach 83.7% ± 0.1</strong> (+20.9 pts over base). Smaller sets overfit held-out loss much earlier (~step 92 vs ~233).</td></tr>
+            <tr><td>04 (6 runs)</td><td><strong>Model scale (0.5B vs 1.5B, 4-bit):</strong> 1.5B leads +12.2 pts <em>before</em> training (73.6% vs 61.4%), and <strong>0 pts after</strong> (both end at 85.3%).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="shots">
+        <figure><div class="shot light"><img src="/assets/media/llm-lab/lr-x-rank.webp" alt="Study 02 chart: accuracy across 500 unseen articles for LoRA rank 16 vs rank 256 at learning rates 1e-4, 3e-4, and 1e-3 across 3 seeds each" width="960" height="576" loading="lazy"></div><figcaption>Study 02: at its own best learning rate, r=16 (2.2M params) ties r=256 (35M) — and r=256 collapses at lr=1e-3.</figcaption></figure>
+        <figure><div class="shot light"><img src="/assets/media/llm-lab/data-size.webp" alt="Study 03 chart: accuracy on 500 unseen articles for 50, 150, 600, and 2400 training examples against the 62.8% baseline" width="960" height="576" loading="lazy"></div><figcaption>Study 03: 50 labeled examples capture most of the gain (+20.9 pts over the 62.8% baseline); 600+ articles add ~3 pts.</figcaption></figure>
+      </div>
+      <ul class="list" style="max-width:68ch">
+        <li><strong>Best laptop recipe found:</strong> <code>r=16, alpha=8, lr=3e-4</code>, 600-1,500 examples, 300 steps, batch 4 -&gt; ~87% accuracy, 2&nbsp;MB adapter, ~100&nbsp;s on RTX 3060 Laptop.</li>
+        <li><strong>Data ceiling, not knob ceiling:</strong> Sports hit ~97-98% everywhere, while Business vs Sci/Tech stalled at 75-85% across every rank, lr, dataset size, and model scale — many articles genuinely span both.</li>
+        <li><strong>Why multi-seed matters:</strong> Across identical settings, seeds swung 1-5 points; single runs prove nothing.</li>
+      </ul>
+      <p class="caveat" style="max-width:68ch">Honest limits: single narrow task (AG News) with 3 seeds per cell (~±1-3 pt noise). Study 03 held step budget constant (300x4), so 2,400 examples saw 0.5 epochs; Study 04 reused the 0.5B learning rate on 1.5B.</p>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="n-h">
+    <h2 class="lab" id="n-h">What I'd do next</h2>
+    <div class="body" data-rv>
+      <ul class="list">
+        <li>Keep the best held-out loss checkpoint instead of the final step (several runs peaked mid-training).</li>
+        <li>Tune the 1.5B learning rate separately and audit Business vs Sci/Tech label ambiguity before tuning further.</li>
+        <li>Carry the profiling and weight-layout lessons straight into my 6&nbsp;GB long-document LLM inference capstone.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="lk-h">
+    <h2 class="lab" id="lk-h">Links</h2>
+    <div class="body" data-rv><p><a href="https://github.com/ShawSAM37/llm-lab" target="_blank" rel="noopener noreferrer">Code and all 51 run logs on GitHub</a> (MIT license; includes <code>myengine/</code>, study reports, charts, and raw <code>results.json</code>).</p></div>
+  </section>
+
+  <nav class="cs-nav" aria-label="Case study navigation">
+    <a class="prev" href="/work/sandevistan/"><span class="k"><span class="arrow" aria-hidden="true">&lt;-</span> Previous</span><strong>Sandevistan</strong></a>
+    <a class="all" href="/#work"><span class="k">All work</span></a>
+    <a class="nxt" href="/work/inventory/"><span class="k">Next <span class="arrow" aria-hidden="true">-&gt;</span></span><strong>Inventory</strong></a>
+  </nav>
+</main>
+<footer class="foot"><span>Sameer Shaw, 2026</span><div class="foot-links"><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a><a href="#main">Back to top</a></div></footer>
+</body>
+</html>

@@ -36,14 +36,15 @@
   <a class="lab" href="/" data-scr>Sameer Shaw</a>
   <nav aria-label="Primary">
     <a class="lab" href="/#work" data-scr>Work</a>
-    <a class="lab hide-sm" href="/#how" data-scr>Sandevistan</a>
+    <a class="lab hide-sm" href="/#research" data-scr>Research</a>
     <a class="lab hide-sm" href="/#exp" data-scr>Experience</a>
+    <a class="lab hide-sm" href="/#contact" data-scr>Contact</a>
     <a class="lab paper" href="/resume.pdf" data-scr target="_blank" rel="noopener noreferrer">Resume</a>
     <button class="lab mbtn" type="button" aria-pressed="false" title="Pause or resume animations"><span class="dot" aria-hidden="true"></span><span class="mtxt">Motion on</span></button>
   </nav>
 </header>
 <main id="main">
-  <header class="cs-top"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study</span><span class="lab paper" data-scr>Sandvik, 2026</span></div></header>
+  <nav class="cs-top" aria-label="Breadcrumb"><div class="labs"><a class="lab paper" href="/#work" data-scr>All work</a><span class="lab" data-scr>Case study 1 of 4</span><span class="lab paper" data-scr>Sandvik, 2026</span></div></nav>
   <div class="cs-title"><h1 data-fit style="view-transition-name:t-sandevistan">Sandevistan</h1></div>
   <div class="cs-lede"><p>A multi-agent RAG system that answers technicians' questions from rotary-drill manuals, and checks itself before it answers.</p></div>
   <dl class="tldr">
@@ -74,6 +75,110 @@
     </div>
   </section>
 
+  <section class="cs-sec" aria-labelledby="arch-h">
+    <h2 class="lab" id="arch-h">Architecture</h2>
+    <div class="body wide" data-rv>
+      <figure>
+        <div class="arch">
+          <svg viewBox="0 0 920 346" role="img" aria-labelledby="sv-arch-t sv-arch-d">
+            <title id="sv-arch-t">Sandevistan 11-node LangGraph architecture</title>
+            <desc id="sv-arch-d">Technician query flows through load_memory, input_guardrail, query_understanding, hybrid retrieval with Azure AI Search and an image-retrieval agent with blob proxy, context_builder, answer_generation, grounding_critic with a single revision loop on failure, fail-closed safety_critic, final_response, and save_memory backed by Azure Table Storage and a per-role Azure OpenAI model router.</desc>
+            <defs>
+              <marker id="arw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--ink)"/></marker>
+              <marker id="arw-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--red-fill)"/></marker>
+            </defs>
+            <!-- Top rail: main flow 1..6 -->
+            <rect x="16" y="28" width="122" height="50" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="77" y="49" text-anchor="middle" font-size="10" fill="var(--gray)">01</text>
+            <text x="77" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">load_memory</text>
+            <line x1="138" y1="53" x2="158" y2="53" stroke="var(--ink)" stroke-width="1.2" marker-end="url(#arw)"/>
+
+            <rect x="162" y="28" width="132" height="50" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="228" y="49" text-anchor="middle" font-size="10" fill="var(--gray)">02</text>
+            <text x="228" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">input_guardrail</text>
+            <line x1="294" y1="53" x2="314" y2="53" stroke="var(--ink)" stroke-width="1.2" marker-end="url(#arw)"/>
+
+            <rect x="318" y="28" width="142" height="50" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="389" y="49" text-anchor="middle" font-size="10" fill="var(--gray)">03</text>
+            <text x="389" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">query_understand</text>
+            <line x1="460" y1="53" x2="480" y2="53" stroke="var(--ink)" stroke-width="1.2" marker-end="url(#arw)"/>
+
+            <rect x="484" y="28" width="122" height="50" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="545" y="49" text-anchor="middle" font-size="10" fill="var(--gray)">04</text>
+            <text x="545" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">retrieval</text>
+            <line x1="606" y1="53" x2="626" y2="53" stroke="var(--ink)" stroke-width="1.2" marker-end="url(#arw)"/>
+
+            <rect x="630" y="28" width="128" height="50" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="694" y="49" text-anchor="middle" font-size="10" fill="var(--gray)">05</text>
+            <text x="694" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">context_builder</text>
+            <line x1="758" y1="53" x2="778" y2="53" stroke="var(--ink)" stroke-width="1.2" marker-end="url(#arw)"/>
+
+            <rect x="782" y="28" width="122" height="50" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="843" y="49" text-anchor="middle" font-size="10" fill="var(--gray)">06</text>
+            <text x="843" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">answer_gen</text>
+
+            <!-- Turn down to critics rail -->
+            <path d="M843 78 L843 114 L56 114 L56 178" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arw)"/>
+
+            <!-- Pass bypass arrow (cleanly separated below the dashed rail) -->
+            <path d="M116 182 L116 150 L457 150 L457 178" fill="none" stroke="var(--gray)" stroke-width="1.15" marker-end="url(#arw)"/>
+            <text x="286" y="143" text-anchor="middle" font-size="10" fill="var(--gray)">pass grounding -> skip revision</text>
+
+            <!-- Bottom rail: critics + exit (7..11) -->
+            <rect x="16" y="182" width="154" height="54" fill="var(--red-fill)"/>
+            <text x="93" y="203" text-anchor="middle" font-size="10" fill="#FFFFFF">07 · FAIL CLOSED</text>
+            <text x="93" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">grounding_critic</text>
+            <line x1="170" y1="209" x2="196" y2="209" stroke="var(--red-fill)" stroke-width="1.4" marker-end="url(#arw-r)"/>
+
+            <rect x="200" y="182" width="150" height="54" fill="var(--paper)" stroke="var(--red-fill)" stroke-width="1.8"/>
+            <text x="275" y="203" text-anchor="middle" font-size="10" fill="var(--red)">08 · MAX 1x ON FAIL</text>
+            <text x="275" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">revision</text>
+            <line x1="350" y1="209" x2="376" y2="209" stroke="var(--red-fill)" stroke-width="1.4" marker-end="url(#arw-r)"/>
+
+            <rect x="380" y="182" width="154" height="54" fill="var(--red-fill)"/>
+            <text x="457" y="203" text-anchor="middle" font-size="10" fill="#FFFFFF">09 · FAIL CLOSED</text>
+            <text x="457" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">safety_critic</text>
+            <line x1="534" y1="209" x2="560" y2="209" stroke="var(--ink)" stroke-width="1.2" marker-end="url(#arw)"/>
+
+            <rect x="564" y="182" width="156" height="54" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="642" y="203" text-anchor="middle" font-size="10" fill="var(--gray)">10</text>
+            <text x="642" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">final_response</text>
+            <line x1="720" y1="209" x2="746" y2="209" stroke="var(--ink)" stroke-width="1.2" marker-end="url(#arw)"/>
+
+            <rect x="750" y="182" width="154" height="54" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="827" y="203" text-anchor="middle" font-size="10" fill="var(--gray)">11</text>
+            <text x="827" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">save_memory</text>
+
+            <!-- Support services strip -->
+            <line x1="16" y1="264" x2="904" y2="264" stroke="var(--line)" stroke-width="1"/>
+            <rect x="16" y="280" width="212" height="48" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+            <text x="122" y="300" text-anchor="middle" font-size="10" fill="var(--gray)">CONVERSATION MEMORY</text>
+            <text x="122" y="317" text-anchor="middle" font-size="11" fill="var(--ink)">Azure Table Storage (01, 11)</text>
+
+            <rect x="242" y="280" width="222" height="48" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+            <text x="353" y="300" text-anchor="middle" font-size="10" fill="var(--gray)">HYBRID SEARCH + FILTER</text>
+            <text x="353" y="317" text-anchor="middle" font-size="11" fill="var(--ink)">Azure AI Search (04)</text>
+
+            <rect x="478" y="280" width="214" height="48" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+            <text x="585" y="300" text-anchor="middle" font-size="10" fill="var(--gray)">MULTIMODAL CITATIONS</text>
+            <text x="585" y="317" text-anchor="middle" font-size="11" fill="var(--ink)">Image Agent + Blob Proxy (10)</text>
+
+            <rect x="706" y="280" width="198" height="48" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+            <text x="805" y="300" text-anchor="middle" font-size="10" fill="var(--gray)">PER-ROLE MODEL ROUTER</text>
+            <text x="805" y="317" text-anchor="middle" font-size="11" fill="var(--ink)">Azure OpenAI Deployments</text>
+
+            <!-- Connectors to services -->
+            <line x1="77" y1="264" x2="77" y2="280" stroke="var(--line)" stroke-width="1"/>
+            <line x1="545" y1="78" x2="545" y2="280" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="642" y1="236" x2="642" y2="280" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="827" y1="236" x2="827" y2="264" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
+          </svg>
+        </div>
+        <figcaption>State-machine flow across all 11 LangGraph nodes, the single-revision critic gate (red), and the Azure services wired underneath.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="cs-sec" aria-labelledby="c-h">
     <h2 class="lab" id="c-h">The critics</h2>
     <div class="body" data-rv>
@@ -101,9 +206,14 @@
 
   <section class="cs-sec" aria-labelledby="r-h">
     <h2 class="lab" id="r-h">Results</h2>
-    <div class="body" data-rv>
-      <p>Shipped and running on Azure by the end of a seven-week internship, at about 12,000 lines of Python.</p>
-      <p class="caveat">Retrieval was evaluated on a private, curated Q&amp;A set built from the manuals. Those numbers stay internal, so there are none here. The public repo is a sanitized snapshot: its unit tests cover the pure helpers (citation building, image-reference extraction) and run without Azure.</p>
+    <div class="body wide" data-rv>
+      <div class="nums">
+        <div><span class="n">11</span><span class="t">nodes in the LangGraph state machine, from memory load to save</span></div>
+        <div><span class="n">2</span><span class="t">fail-closed critics gating every answer (grounding and safety)</span></div>
+        <div><span class="n">7 wks</span><span class="t">shipped end to end on Azure Container Apps (~12,000 lines)</span></div>
+      </div>
+      <p style="max-width:68ch">Shipped and running on Azure by the end of a seven-week internship, at about 12,000 lines of Python.</p>
+      <p class="caveat" style="max-width:68ch">Retrieval was evaluated on a private, curated Q&amp;A set built from the manuals. Those numbers stay internal, so there are none here. The public repo is a sanitized snapshot: its unit tests cover the pure helpers (citation building, image-reference extraction) and run without Azure.</p>
     </div>
   </section>
 
@@ -155,8 +265,12 @@
     <div class="body" data-rv><p><a href="https://github.com/ShawSAM37/Sandevistan-MultiAgentic" target="_blank" rel="noopener noreferrer">Code on GitHub</a> (sanitized public snapshot)</p></div>
   </section>
 
-  <nav class="next" aria-label="Next case study"><a href="/work/inventory/"><span class="k">Next case study</span><strong>Inventory</strong><span class="arrow" aria-hidden="true">-&gt;</span></a></nav>
+  <nav class="cs-nav" aria-label="Case study navigation">
+    <a class="prev" href="/work/mouserecmax/"><span class="k"><span class="arrow" aria-hidden="true">&lt;-</span> Previous</span><strong>MouseRecMax</strong></a>
+    <a class="all" href="/#work"><span class="k">All work</span></a>
+    <a class="nxt" href="/work/llm-lab/"><span class="k">Next <span class="arrow" aria-hidden="true">-&gt;</span></span><strong>llm-lab</strong></a>
+  </nav>
 </main>
-<footer class="foot"><span>Sameer Shaw, 2026</span><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a></footer>
+<footer class="foot"><span>Sameer Shaw, 2026</span><div class="foot-links"><a href="mailto:shawsameer37@gmail.com">shawsameer37@gmail.com</a><a href="#main">Back to top</a></div></footer>
 </body>
 </html>
