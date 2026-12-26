@@ -10,24 +10,43 @@
   /* ---- Motion button: remembered; flips the page between full and gentle motion without reloading ---- */
   const btn = $('.mbtn');
   let onMotionChange = () => {};
+  const cancelScrambles = new Set();
   if (btn) {
     const txt = $('.mtxt', btn);
-    const sync = () => { const off = root.classList.contains('paused'); btn.setAttribute('aria-pressed', off); txt.textContent = off ? 'Motion off' : 'Motion on'; };
+    const sync = () => {
+      const off = !root.classList.contains('motion');
+      btn.setAttribute('aria-pressed', String(off));
+      btn.setAttribute('aria-label', off ? 'Animations paused. Click to enable motion.' : 'Animations active. Click to pause motion.');
+      txt.textContent = off ? 'Motion off' : 'Motion on';
+    };
     btn.addEventListener('click', () => {
-      const off = !root.classList.contains('paused');
+      const off = root.classList.contains('motion');
       root.classList.toggle('paused', off);
       root.classList.toggle('motion', !off); root.classList.toggle('motion-lite', off);
-      try { localStorage.setItem('motion-off', off ? '1' : '0'); } catch (e) {}
+      try {
+        localStorage.setItem('motion-off', off ? '1' : '0');
+        sessionStorage.setItem('motion', off ? 'lite' : 'full');
+      } catch (e) {}
+      if (off) cancelScrambles.forEach(fn => fn());
       sync(); onMotionChange();
     });
     sync();
   }
 
   /* ---- Split the hero name into letters and the red headline into words ---- */
+  const makeCharSpans = (el, text) => {
+    const f = document.createDocumentFragment();
+    [...text].forEach((c, i) => {
+      if (c === ' ') { f.append(' '); return; }
+      const s = document.createElement('span'); s.className = 'ch'; s.setAttribute('aria-hidden', 'true');
+      s.style.setProperty('--c', i); s.textContent = c; f.append(s);
+    });
+    el.replaceChildren(f);
+  };
   const nameH1 = $('.name h1');
   const mailSpan = $('.mail span');
-  if (mailSpan) { const t = mailSpan.textContent; mailSpan.closest('a').setAttribute('aria-label', t); mailSpan.innerHTML = [...t].map((c, i) => `<span class="ch" aria-hidden="true" style="--c:${i}">${c}</span>`).join(''); }
-  if (nameH1) nameH1.innerHTML = [...nameH1.textContent].map((c, i) => c === ' ' ? ' ' : `<span class="ch" aria-hidden="true" style="--c:${i}">${c}</span>`).join('');
+  if (mailSpan) { const t = mailSpan.textContent; mailSpan.closest('a').setAttribute('aria-label', t); makeCharSpans(mailSpan, t); }
+  if (nameH1) makeCharSpans(nameH1, nameH1.textContent);
   $$('[data-split]').forEach(h => {
     let w = 0;
     [...h.childNodes].forEach(n => {
@@ -50,7 +69,8 @@
     el.style.fontSize = '100px';
     const cs = getComputedStyle(el), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     const r = document.createRange(); r.selectNodeContents(el);
-    el.style.fontSize = (100 * (el.parentElement.clientWidth - pad) / r.getBoundingClientRect().width * 0.99) + 'px';
+    const rw = r.getBoundingClientRect().width, avail = el.parentElement.clientWidth - pad;
+    if (rw > 0 && avail > 0) el.style.fontSize = (100 * avail / rw * 0.99) + 'px';
     el.style.animation = keep;
   });
   /* ---- Archivo names widen on hover to exactly fill their column: measure narrow and wide, interpolate ---- */
@@ -60,7 +80,7 @@
     sp.style.fontStretch = '72%'; const a = sp.getBoundingClientRect().width;
     sp.style.fontStretch = '125%'; const b = sp.getBoundingClientRect().width;
     sp.style.fontStretch = ''; void sp.offsetWidth; sp.style.transition = keep;
-    sp.style.setProperty('--fill', Math.max(72, Math.min(125, 72 + (room - a) / (b - a) * 53)).toFixed(1) + '%');
+    if (b - a > 0.5) sp.style.setProperty('--fill', Math.max(72, Math.min(125, 72 + (room - a) / (b - a) * 53)).toFixed(1) + '%');
   });
   const layout = () => { fit(); fill(); };
   document.fonts.ready.then(layout); new ResizeObserver(layout).observe(document.body);
@@ -69,12 +89,19 @@
   const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_<>#';
   const scr = el => {
     if (!isFull() || el._run || el.children.length) return;
-    const final = el.textContent; el._run = true; el.setAttribute('aria-label', final);
+    const final = el.textContent; el._run = true;
+    const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = final;
+    const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true'); vis.textContent = final;
+    el.replaceChildren(sr, vis);
     let f = 0; const total = Math.min(14, final.length + 4);
-    const id = setInterval(() => {
+    let id = 0;
+    const stop = () => { clearInterval(id); cancelScrambles.delete(stop); el.textContent = final; el._run = false; };
+    cancelScrambles.add(stop);
+    id = setInterval(() => {
+      if (!isFull()) { stop(); return; }
       f++; const done = Math.floor(final.length * f / total);
-      el.textContent = [...final].map((c, i) => i < done || c === ' ' ? c : glyphs[(Math.random() * glyphs.length) | 0]).join('');
-      if (f >= total) { clearInterval(id); el.textContent = final; el._run = false; }
+      vis.textContent = [...final].map((c, i) => i < done || c === ' ' ? c : glyphs[(Math.random() * glyphs.length) | 0]).join('');
+      if (f >= total) stop();
     }, 45);
   };
   if (fine) $$('[data-scr]').forEach(el => el.addEventListener('pointerenter', () => scr(el)));
@@ -153,8 +180,8 @@
     };
     size(); new ResizeObserver(() => { size(); drawFrame(); }).observe(cv);
     const hero = $('.hero');
-    hero.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); tx = e.clientX - b.left; ty = e.clientY - b.top; if (!isFull()) { px = tx; py = ty; drawFrame(); } });
-    hero.addEventListener('pointerleave', () => { tx = ty = -1e4; if (!isFull()) { px = py = -1e4; drawFrame(); } });
+    hero.addEventListener('pointermove', e => { if (!isFull()) return; const b = cv.getBoundingClientRect(); tx = e.clientX - b.left; ty = e.clientY - b.top; });
+    hero.addEventListener('pointerleave', () => { tx = ty = -1e4; if (!isFull()) { px = py = -1e4; } });
     hero.addEventListener('click', e => { if (e.target.closest('a,button')) return; const b = cv.getBoundingClientRect(); if (isFull()) waves.push({ x: e.clientX - b.left, y: e.clientY - b.top, t: performance.now() }); });
     new IntersectionObserver(([e]) => { running = e.isIntersecting && !document.hidden; if (running) requestAnimationFrame(draw); }).observe(hero);
     document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(draw); });
@@ -167,10 +194,11 @@
   if (vids.length) {
     const vio = new IntersectionObserver(es => es.forEach(e => {
       const v = e.target; v._seen = e.isIntersecting;
-      if (isFull() && e.isIntersecting) v.play().catch(() => {}); else if (isFull()) v.pause();
-    }), { threshold: .5 });
+      if (isFull() && e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); }
+      else if (isFull()) v.pause();
+    }), { threshold: .35 });
     const syncVids = () => vids.forEach(v => {
-      if (isFull()) { v.removeAttribute('controls'); v.preload = 'auto'; if (v._seen) v.play().catch(() => {}); }
+      if (isFull()) { v.removeAttribute('controls'); if (v._seen) { v.preload = 'auto'; v.play().catch(() => {}); } }
       else { v.pause(); v.setAttribute('controls', ''); }
     });
     vids.forEach(v => vio.observe(v));
@@ -201,12 +229,22 @@
       ['Outlook', `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(ADDR)}`, true],
       ['Default mail app', `mailto:${ADDR}`, false]
     ];
-    menu.innerHTML = `<p class="mm-to" aria-hidden="true">To: ${WHO} &lt;${ADDR}&gt;</p>` +
-      opts.map(([t, h, web]) => `<a role="menuitem" href="${h}"${web ? ' target="_blank" rel="noopener noreferrer"' : ''}><span>${t}</span><span aria-hidden="true">${web ? 'new tab' : 'app'}</span></a>`).join('') +
-      `<button role="menuitem" type="button" class="mm-copy"><span>Copy address</span><span class="mm-ok" aria-live="polite"></span></button>`;
+    const to = document.createElement('p'); to.className = 'mm-to'; to.setAttribute('aria-hidden', 'true'); to.textContent = `To: ${WHO} <${ADDR}>`;
+    menu.append(to);
+    opts.forEach(([t, h, web]) => {
+      const link = document.createElement('a'); link.setAttribute('role', 'menuitem'); link.href = h;
+      if (web) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+      const s1 = document.createElement('span'); s1.textContent = t;
+      const s2 = document.createElement('span'); s2.setAttribute('aria-hidden', 'true'); s2.textContent = web ? 'new tab' : 'app';
+      link.append(s1, s2); menu.append(link);
+    });
+    const cp = document.createElement('button'); cp.setAttribute('role', 'menuitem'); cp.type = 'button'; cp.className = 'mm-copy';
+    const c1 = document.createElement('span'); c1.textContent = 'Copy address';
+    const c2 = document.createElement('span'); c2.className = 'mm-ok'; c2.setAttribute('aria-live', 'polite');
+    cp.append(c1, c2); menu.append(cp);
     document.body.append(menu);
     const items = () => $$('[role=menuitem]', menu);
-    let owner = null;
+    let owner = null, openY = 0;
     const close = refocus => {
       if (menu.hidden) return;
       menu.hidden = true; menu.classList.remove('on');
@@ -214,7 +252,7 @@
       owner = null;
     };
     const open = (a, e) => {
-      owner = a; a.setAttribute('aria-expanded', 'true'); menu.hidden = false;
+      owner = a; openY = scrollY; a.setAttribute('aria-expanded', 'true'); menu.hidden = false;
       const r = a.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
       let x = e && e.detail && r.width > 480 ? e.clientX - 24 : r.left;      // wide targets (the big address): open at the pointer
       x = Math.max(8, Math.min(x, innerWidth - mw - 8));
@@ -250,11 +288,11 @@
       else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
       else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
       else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
-      else if (e.key === 'Tab') close(false);
+      else if (e.key === 'Tab') close(true);
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); close(true); } });
     document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !mails.includes(e.target.closest('a'))) close(false); });
     addEventListener('resize', () => close(false));
-    addEventListener('scroll', () => close(false), { passive: true });
+    addEventListener('scroll', () => { if (!menu.hidden && Math.abs(scrollY - openY) > 8) close(false); }, { passive: true });
   }
 })();

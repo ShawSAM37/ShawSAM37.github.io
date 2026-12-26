@@ -18,7 +18,7 @@ Hidden start states only exist under those classes, so a visitor without JS gets
 @font-face{font-family:"Geist Mono";src:url(../fonts/GeistMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url(../fonts/GeistMono-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 /* Archivo is used ONLY where its width axis moves (stretch effects). Bricolage carries everything you read. */
-@font-face{font-family:"Archivo";src:url(../fonts/Archivo-Variable-latin.woff2) format("woff2-variations"),url(../fonts/Archivo-Variable-latin.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Archivo";src:url(../fonts/Archivo-Variable-latin.woff2) format("woff2") tech("variations"),url(../fonts/Archivo-Variable-latin.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 
 :root{
   --paper:#FFFFFF;--fog:#F4F5F7;--line:#E3E5E9;--gray:#646973;--ink:#16181D;
@@ -50,18 +50,19 @@ a{color:inherit}
 p a,li p a,dd a{color:var(--red);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 
 /* Labels: inverted mono blocks, the recurring chip of this world */
-.lab{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;line-height:1;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:6px 8px;text-decoration:none;white-space:nowrap;border:0;cursor:pointer;transition:background-color .2s ease,color .2s ease}
+.lab{display:inline-flex;align-items:center;gap:8px;min-height:28px;font-family:var(--mono);font-size:11.5px;line-height:1;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:6px 8px;text-decoration:none;white-space:nowrap;border:0;cursor:pointer;transition:background-color .2s ease,color .2s ease,transform 140ms var(--ease-out)}
 .lab.paper{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .lab.red{background:var(--red-fill);color:#fff}
 a.lab:hover,button.lab:hover{background:var(--red-fill);color:#fff;box-shadow:none}
-span.lab{cursor:default}
+a.lab:active,button.lab:active{transform:scale(0.97)}
+span.lab,h2.lab{cursor:default}
 
 /* Top bar + scroll progress */
 .bar{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:var(--pad);pointer-events:none}
 .bar > *{pointer-events:auto}
 .bar nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .progress{position:fixed;inset:0 0 auto 0;height:2px;background:var(--red);transform-origin:0 50%;transform:scaleX(0);z-index:11;pointer-events:none}
-@supports (animation-timeline:scroll()){.progress{animation:prog linear both;animation-timeline:scroll(root)}}
+@supports (animation-timeline:scroll()){.motion .progress{animation:prog linear both;animation-timeline:scroll(root)}}
 @keyframes prog{to{transform:scaleX(1)}}
 .mbtn[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .mbtn .dot{width:6px;height:6px;background:currentColor}
@@ -122,23 +123,23 @@ span.lab{cursor:default}
 .row h3 > span{display:inline-block;transition:transform .5s var(--ease-out),font-stretch .7s var(--ease-out)}
 .row .d{font-family:var(--mono);font-size:13px;line-height:1.5;color:var(--gray)}
 .row .arrow,.next .arrow{font-family:var(--mono);font-size:clamp(1.2rem,2vw,2rem);color:var(--red);transition:transform .4s var(--ease-out)}
-.tagd{display:inline-block;background:var(--red-fill);color:#fff;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.04em;font-stretch:100%;padding:3px 6px;vertical-align:.9em;margin-left:.3em;line-height:1}
 .peek{position:fixed;left:0;top:0;width:min(30vw,420px);aspect-ratio:16/10;pointer-events:none;z-index:20;opacity:0;scale:.94;transition:opacity .3s ease,scale .35s var(--ease-out);overflow:hidden;background:var(--red-fill)}
 .peek.on{opacity:1;scale:1}
 .peek .pv{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
-.peek[data-k="sandevistan"] .pv-s,.peek[data-k="warehouse"] .pv-w,.peek[data-k="mouserecmax"] .pv-m{opacity:1}
+.peek[data-k="sandevistan"] .pv-s,.peek[data-k="mouserecmax"] .pv-m{opacity:1}
 .pv-m{background:#fff}
 .pv-m img{width:100%;height:100%;object-fit:cover;object-position:top left}
 .pv-m::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--red-fill);pointer-events:none}
-.pv-s,.pv-w{padding:16px;font-family:var(--mono);font-size:12px;color:#fff}
+.pv-s{padding:16px;font-family:var(--mono);font-size:12px;color:#fff}
 .pv-s ol{columns:2;column-gap:10px}
 .pv-s li{padding:3px 6px;margin-bottom:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);break-inside:avoid}
 .pv-s li.c{background:#fff;color:var(--red-fill);box-shadow:none}
-.pv-w{display:grid;place-items:center;text-align:center}
 @media (hover:none){.peek{display:none}}
 
 /* Red takeover: grows open with scroll so the colour change is never sudden */
-.take{position:relative;margin-top:clamp(56px,8vw,120px);color:#fff}
+.take{position:relative;margin-top:clamp(56px,8vw,120px);color:#fff;scroll-margin-top:var(--bar)}
+.take :focus-visible{outline-color:#fff}
+.take ::selection{background:#fff;color:var(--red-fill)}
 .take-bg{position:absolute;inset:0;background:var(--red-fill);z-index:-1}
 @supports (animation-timeline:view()){.motion .take-bg{animation:open linear both;animation-timeline:view();animation-range:entry 0% entry 90%}}
 @keyframes open{from{clip-path:inset(18% 22% 0 22%)}to{clip-path:inset(0 0 0 0)}}
@@ -156,7 +157,7 @@ span.lab{cursor:default}
 .take .side .lab:hover{background:var(--ink);color:var(--paper)}
 .pipeline{grid-column:1 / -1;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:4px;font-family:var(--mono);font-size:12px;counter-reset:n}
 .pipeline li{padding:10px 8px 26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
-.pipeline li::before{counter-increment:n;content:counter(n,decimal-leading-zero);display:block;font-size:10.5px;opacity:.75;margin-bottom:6px}
+.pipeline li::before{counter-increment:n;content:counter(n,decimal-leading-zero);display:block;font-size:10.5px;opacity:.95;margin-bottom:6px}
 .pipeline li.c{background:#fff;color:var(--red-fill);box-shadow:none}
 .motion .pipeline[data-run] li{animation:sig 1s var(--ease-out) both;animation-delay:calc(var(--i) * 120ms)}
 @keyframes sig{0%{transform:none}35%{transform:translateY(-6px);box-shadow:inset 0 0 0 2px #fff}100%{transform:none}}
@@ -174,8 +175,10 @@ span.lab{cursor:default}
 .built > div:last-child{border-right:0}
 .built h3{font-family:var(--mono);font-size:11.5px;font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--gray);margin-bottom:16px}
 .built ul{display:grid;gap:18px}
-.built a{font-weight:700;font-size:1.12rem;letter-spacing:-.01em;text-decoration:none;padding-bottom:2px;background:linear-gradient(var(--red),var(--red)) 0 100%/0% 2px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;transition:background-size .35s var(--ease-out),color .2s ease}
-.built a:hover{background-size:100% 2px,100% 1px}
+.built a,.pubs h3 a{position:relative;text-decoration:none;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.built a{font-weight:700;font-size:1.12rem;letter-spacing:-.01em}
+.built a::after,.pubs h3 a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease-out)}
+.built a:hover::after,.pubs h3 a:hover::after{transform:scaleX(1)}
 .built p{color:var(--gray);font-size:14.5px;line-height:1.5;margin-top:6px}
 .built .lab{margin-left:6px;vertical-align:2px;font-size:10px;padding:3px 5px}
 
@@ -198,8 +201,6 @@ span.lab{cursor:default}
 .pubs li{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr) minmax(0,3fr);gap:8px var(--pad);padding:18px var(--pad);border-bottom:1px solid var(--line);align-items:baseline}
 .pubs .lab{justify-self:start;white-space:normal;line-height:1.25;font-size:10.5px}
 .pubs h3{font-weight:400;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.25;letter-spacing:-.015em}
-.pubs h3 a{text-decoration:none;padding-bottom:2px;background:linear-gradient(var(--red),var(--red)) 0 100%/0% 2px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;transition:background-size .35s var(--ease-out)}
-.pubs h3 a:hover{background-size:100% 2px,100% 1px}
 .pubs .m{font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--gray)}
 
 /* Hardware: one statement, four spec labels */
@@ -245,10 +246,8 @@ span.lab{cursor:default}
 .cs-top .labs{display:flex;flex-wrap:wrap;gap:4px}
 .cs-title{margin:clamp(18px,3vw,36px) 0 0;overflow:hidden;border-bottom:1px solid var(--ink)}
 .cs-title h1{font-family:var(--stretch);font-weight:800;font-stretch:100%;letter-spacing:-.03em;line-height:.9;white-space:nowrap;font-size:12vw;padding:0 var(--pad) .17em}
-.cs-title .tagd{font-size:max(11px,.09em)}
 .cs-lede{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--pad);padding:clamp(20px,3vw,36px) var(--pad)}
-.cs-lede p{grid-column:1 / span 8;font-size:clamp(1.4rem,2.8vw,2.5rem);line-height:1.15;letter-spacing:-.025em;font-weight:700}
-.cs-lede .draft-note{grid-column:1 / span 8;margin-top:20px;background:var(--red-fill);color:#fff;padding:14px 16px;font-size:15.5px;max-width:70ch}
+.cs-lede p{grid-column:1 / span 8;font-size:clamp(1.4rem,2.8vw,2.5rem);line-height:1.15;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
 .tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .tldr div{padding:14px var(--pad) 18px;border-right:1px solid var(--line)}
 .tldr div:nth-child(4){border-right:0}
@@ -316,15 +315,18 @@ figure{min-width:0}
 
 /* Email menu: replaces a bare mailto so visitors without a mail app still get a compose window.
    Opens from the link (transform-origin at the trigger), 160-180ms, keyboard operable. */
-.mailmenu{position:fixed;z-index:30;min-width:250px;padding:4px 0;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 14px 34px color-mix(in srgb,var(--ink) 16%,transparent);font-family:var(--mono);font-size:12.5px}
+.mailmenu{position:fixed;z-index:30;min-width:250px;max-width:calc(100vw - 16px);padding:4px 0;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 14px 34px color-mix(in srgb,var(--ink) 16%,transparent);font-family:var(--mono);font-size:12.5px}
 .mailmenu[hidden]{display:none}
-.mm-to{padding:8px 12px 9px;margin-bottom:4px;border-bottom:1px solid var(--line);color:var(--gray);font-size:11.5px;white-space:nowrap}
+.mm-to{padding:8px 12px 9px;margin-bottom:4px;border-bottom:1px solid var(--line);color:var(--gray);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mailmenu [role=menuitem]{display:flex;justify-content:space-between;align-items:baseline;gap:24px;width:100%;padding:9px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
 .mailmenu [role=menuitem] span + span{color:var(--gray);text-transform:none;letter-spacing:0}
 .mailmenu [role=menuitem]:hover,.mailmenu [role=menuitem]:focus-visible{background:var(--ink);color:var(--paper);outline:0}
 .mailmenu [role=menuitem]:hover span + span,.mailmenu [role=menuitem]:focus-visible span + span{color:var(--paper)}
 .motion .mailmenu{opacity:0;transform:scale(.97);transition:opacity .16s ease-out,transform .18s var(--ease-out)}
 .motion .mailmenu.on{opacity:1;transform:none}
+.motion-lite .mailmenu{opacity:0;transition:opacity .14s ease-out}
+.motion-lite .mailmenu.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.motion .mailmenu{transform:none}}
 
 /* ================= HOVER (fine pointers) ================= */
 @media (hover:hover) and (pointer:fine){
@@ -394,7 +396,7 @@ figure{min-width:0}
 .built li:nth-child(2){--j:1}.built li:nth-child(3){--j:2}
 .motion .built > div li{transition:opacity .6s var(--ease-out),transform .7s var(--ease-out);transition-delay:calc(.15s + var(--d,0) * 90ms + var(--j,0) * 90ms)}
 .motion .built > div:not(.in) li{opacity:0;transform:translateY(14px)}
-.motion .built > div.in a,.motion .pubs li.in h3 a{animation:uline 1.3s var(--ease-in-out) calc(.45s + var(--d,0) * 90ms + var(--j,0) * 90ms) backwards}
+.motion .built > div.in a::after,.motion .pubs li.in h3 a::after{animation:uline 1.3s var(--ease-in-out) calc(.45s + var(--d,0) * 90ms + var(--j,0) * 90ms) backwards}
 /* Hardware: spec labels land one by one */
 .hw-spec li:nth-child(2){--j:1}.hw-spec li:nth-child(3){--j:2}.hw-spec li:nth-child(4){--j:3}
 .motion .hw-spec li{transition:opacity .5s var(--ease-out),transform .6s var(--ease-out);transition-delay:calc(.2s + var(--j,0) * 110ms)}
@@ -423,7 +425,7 @@ figure{min-width:0}
 
 @keyframes up{from{opacity:0;transform:translateY(16px)}}
 @keyframes wipe{0%{transform:scaleX(0);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}50.01%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
-@keyframes uline{0%{background-size:0% 2px,100% 1px}50%{background-size:100% 2px,100% 1px}100%{background-size:0% 2px,100% 1px}}
+@keyframes uline{0%{transform:scaleX(0);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}50.01%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
 @keyframes feed{from{opacity:0;transform:translateX(28px)}}
 @keyframes kflash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 @keyframes aim{from{opacity:0;transform:rotate(-90deg) scale(.7)}}
@@ -460,6 +462,8 @@ figure{min-width:0}
   .built > div:nth-child(-n+2){border-bottom:1px solid var(--line)}
 }
 @media (max-width:820px){
+  .lab{min-height:44px;padding:10px 12px}
+  .bar{flex-wrap:wrap}
   .hero{height:auto;min-height:100svh}
   .meta{grid-column:1 / -1}
   .feed{grid-column:1 / -1;grid-row:5;justify-self:start;justify-items:stretch;margin-top:20px}
@@ -485,7 +489,7 @@ figure{min-width:0}
   .pubs li{grid-template-columns:minmax(0,1fr)}
   .hw-say{grid-column:1 / -1}
   .bar nav .hide-sm{display:none}
-  .cs-lede p,.draft-note{grid-column:1 / -1}
+  .cs-lede p{grid-column:1 / -1}
   .tldr{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tldr div:nth-child(2){border-right:0}
   .tldr div:nth-child(3),.tldr div:nth-child(4){border-top:1px solid var(--line)}

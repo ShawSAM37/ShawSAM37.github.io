@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inventory forecasting and replenishment · Sameer Shaw</title>
 <meta name="description" content="Case study: a mini warehouse system with a FIFO stock ledger, six forecasting models tested on held-out data, and reorder points sized from each model's real error. Sandvik internship project, rebuilt on simulated data.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://shawsam37.github.io/work/inventory/">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
@@ -14,12 +15,16 @@
 <meta property="og:description" content="Prophet wins 9 of 10 items; error-sized safety stock needs 43% less capital. Case study by Sameer Shaw.">
 <meta property="og:url" content="https://shawsam37.github.io/work/inventory/">
 <meta property="og:image" content="https://shawsam37.github.io/assets/og/inventory.png">
+<meta property="og:image:alt" content="Inventory forecasting case study — six models tested on held-out data">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shawsam37.github.io/assets/og/inventory.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/Archivo-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Inventory forecasting: six models, tested on data they never saw","author":{"@type":"Person","name":"Sameer Shaw"},"url":"https://shawsam37.github.io/work/inventory/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shawsam37.github.io/"},{"@type":"ListItem","position":2,"name":"Inventory","item":"https://shawsam37.github.io/work/inventory/"}]}]}</script>
 <script>(function(d){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=/[?&]motion=full(&|$)/.test(location.search),o=false;try{f?sessionStorage.setItem("motion","full"):f=sessionStorage.getItem("motion")==="full";o=localStorage.getItem("motion-off")==="1"}catch(e){}d.classList.add("js",(r&&!f)||o?"motion-lite":"motion");if(o)d.classList.add("paused");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt-in")})})(document.documentElement)</script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script src="/assets/js/site.js" defer></script>
@@ -50,7 +55,7 @@
   </dl>
 
   <section class="cs-sec" aria-labelledby="p-h">
-    <span class="lab" id="p-h">Problem</span>
+    <h2 class="lab" id="p-h">Problem</h2>
     <div class="body" data-rv>
       <p>A spare-parts warehouse has to decide when to reorder every item. Too much stock ties up capital; too little stops work on site. A demand forecast only helps if you also know how wrong it tends to be, because that error is what sets the safety stock.</p>
       <p>So the job was not "pick the fanciest model". It was: measure every candidate honestly, on days it hasn't seen, and let the measured error drive the purchase order.</p>
@@ -58,7 +63,7 @@
   </section>
 
   <section class="cs-sec" aria-labelledby="a-h">
-    <span class="lab" id="a-h">Approach</span>
+    <h2 class="lab" id="a-h">Approach</h2>
     <div class="body" data-rv>
       <ul class="list">
         <li><strong>A real stock ledger.</strong> Every receipt is a batch; every issue is split across batches oldest first and written as immutable rows. Database constraints keep stock from going negative, and on PostgreSQL the batch rows are row-locked so two issues can't draw the same stock. Short stock means the API answers <code>409</code> and books nothing.</li>
@@ -70,7 +75,7 @@
   </section>
 
   <section class="cs-sec" aria-labelledby="r-h">
-    <span class="lab" id="r-h">Results</span>
+    <h2 class="lab" id="r-h">Results</h2>
     <div class="body wide" data-rv>
       <div class="heat-wrap"><table class="heat"><caption>Back-test RMSSE by item and model. Below 1 beats a last-week forecast; outlined = the model selected for that item.</caption>
 <thead><tr><th scope="col">Item</th><th scope="col">Prophet</th><th scope="col">Weekday avg</th><th scope="col">Croston SBA</th><th scope="col">Moving avg</th><th scope="col">Last week</th><th scope="col">Yesterday</th></tr></thead><tbody>
@@ -101,9 +106,9 @@
   </section>
 
   <section class="cs-sec" aria-labelledby="d-h">
-    <span class="lab" id="d-h">Demo</span>
+    <h2 class="lab" id="d-h">Demo</h2>
     <div class="body wide" data-rv>
-      <figure class="demo light"><video muted loop playsinline preload="none" controls width="1280" height="800" poster="/assets/media/inventory/poster.webp" aria-label="Screen recording of the Streamlit dashboard: an item forecast, a model switch, the back-test heatmap and the replenishment plan"><source src="/assets/media/inventory/loop.webm" type="video/webm"><source src="/assets/media/inventory/loop.mp4" type="video/mp4"></video><figcaption>The dashboard on simulated data: one item's forecast with its interval, switching models, the back-test grid, then the replenishment plan.</figcaption></figure>
+      <figure class="demo light"><video muted loop playsinline preload="none" controls width="1280" height="800" poster="/assets/media/inventory/poster.webp" aria-label="Screen recording of the Streamlit dashboard: an item forecast, a model switch, the back-test heatmap and the replenishment plan"><source src="/assets/media/inventory/loop.mp4" type="video/mp4"><source src="/assets/media/inventory/loop.webm" type="video/webm"></video><figcaption>The dashboard on simulated data: one item's forecast with its interval, switching models, the back-test grid, then the replenishment plan.</figcaption></figure>
       <div class="shots">
         <figure><div class="shot light"><img src="/assets/media/inventory/forecast.webp" alt="Dashboard forecast tab for the seasonal oil item: 16 weeks of goods issues and a 28-day forecast with a shaded 90% interval" width="1600" height="1000" loading="lazy"></div><figcaption>Forecast for the seasonal item, with its 90% interval.</figcaption></figure>
         <figure><div class="shot light"><img src="/assets/media/inventory/plan.webp" alt="Dashboard replenishment tab: a table of safety stock, reorder point, order-up-to level and reorder-now flags per item" width="1600" height="1000" loading="lazy"></div><figcaption>The plan: safety stock, reorder point and order size per item.</figcaption></figure>
@@ -117,7 +122,7 @@ streamlit run dashboard/app.py         <span class="k"># dashboard</span></code>
   </section>
 
   <section class="cs-sec" aria-labelledby="n-h">
-    <span class="lab" id="n-h">What I'd do next</span>
+    <h2 class="lab" id="n-h">What I'd do next</h2>
     <div class="body" data-rv>
       <ul class="list">
         <li>Flag stock-out days and impute or drop them, since recorded consumption understates true demand there.</li>
@@ -128,7 +133,7 @@ streamlit run dashboard/app.py         <span class="k"># dashboard</span></code>
   </section>
 
   <section class="cs-sec" aria-labelledby="l-h">
-    <span class="lab" id="l-h">Links</span>
+    <h2 class="lab" id="l-h">Links</h2>
     <div class="body" data-rv><p><a href="https://github.com/ShawSAM37/inventory-demand-forecasting" target="_blank" rel="noopener noreferrer">Code on GitHub</a>: 46 tests, CI on GitHub Actions, results reproducible with one command.</p></div>
   </section>
 
